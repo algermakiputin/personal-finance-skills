@@ -1,0 +1,21 @@
+[
+  {
+    "id": "bud-nov",
+    "name": "November",
+    "period": "2026-11",
+    "currency": "USD",
+    "lines": [
+      {
+        "category_id": "cat-food",
+        "label": "Food",
+        "planned": "400.00"
+      },
+      {
+        "category_id": "cat-transport",
+        "label": "Transport",
+        "planned": "120.00"
+      }
+    ],
+    "created_at": "2026-12-02T18:16:15+00:00"
+  }
+]

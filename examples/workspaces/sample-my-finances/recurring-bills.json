@@ -1,0 +1,10 @@
+[
+  {
+    "id": "bill-net",
+    "name": "Internet",
+    "currency": "USD",
+    "amount": "59.00",
+    "due_day": 15,
+    "created_at": "2026-12-02T18:16:15+00:00"
+  }
+]

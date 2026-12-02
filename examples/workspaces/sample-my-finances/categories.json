@@ -1,0 +1,20 @@
+[
+  {
+    "id": "cat-food",
+    "name": "Food",
+    "kind": "expense",
+    "created_at": "2026-12-02T18:16:15+00:00"
+  },
+  {
+    "id": "cat-transport",
+    "name": "Transport",
+    "kind": "expense",
+    "created_at": "2026-12-02T18:16:15+00:00"
+  },
+  {
+    "id": "cat-salary",
+    "name": "Salary",
+    "kind": "income",
+    "created_at": "2026-12-02T18:16:15+00:00"
+  }
+]

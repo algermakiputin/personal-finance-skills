@@ -1,0 +1,11 @@
+[
+  {
+    "id": "e462b14c92af4e01ad23f5aec22b888d",
+    "debt_id": "debt-card",
+    "transaction_id": "tx-debtpay",
+    "date": "2026-11-08",
+    "amount": "100.00",
+    "currency": "USD",
+    "created_at": "2026-12-02T18:16:15+00:00"
+  }
+]

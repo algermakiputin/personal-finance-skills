@@ -1,0 +1,11 @@
+section,label,amount,frequency,currency,category
+income,salary,3200.00,monthly,USD,savings
+expense,rent,1100.00,monthly,USD,needs
+expense,groceries,420.00,monthly,USD,needs
+expense,transport pass,180.00,monthly,USD,needs
+expense,utilities,140.00,monthly,USD,needs
+expense,phone plan,45.00,monthly,USD,needs
+expense,dining out,220.00,monthly,USD,wants
+expense,subscriptions,35.00,monthly,USD,wants
+expense,misc cash,60.00,monthly,USD,wants
+expense,emergency fund transfer,250.00,monthly,USD,savings

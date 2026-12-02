@@ -1,0 +1,7 @@
+section,label,amount,frequency,currency
+savings,high yield savings,5000.00,monthly,USD
+essential,rent share,1100.00,monthly,USD
+essential,groceries,420.00,monthly,USD
+essential,transport pass,180.00,monthly,USD
+essential,utilities,140.00,monthly,USD
+essential,insurance premium,300.00,quarterly,USD

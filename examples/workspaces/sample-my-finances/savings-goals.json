@@ -1,0 +1,11 @@
+[
+  {
+    "id": "goal-buffer",
+    "name": "Starter buffer",
+    "currency": "USD",
+    "target_amount": "1000.00",
+    "current_amount": "350.00",
+    "target_date": "2027-03-01",
+    "created_at": "2026-12-02T18:16:15+00:00"
+  }
+]

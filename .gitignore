@@ -1,0 +1,14 @@
+# Build outputs (rebuilt reproducibly by tooling/packaging + CI)
+dist/*
+!dist/.gitkeep
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Ledger runtime files (user data lives outside the repo)
+.backups/
+*.tmp-*
+
+# macOS
+.DS_Store

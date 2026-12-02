@@ -1,0 +1,20 @@
+[
+  {
+    "id": "acc-cash",
+    "name": "Cash",
+    "type": "cash",
+    "currency": "USD",
+    "opening_balance": "250.00",
+    "archived": false,
+    "created_at": "2026-12-02T18:16:15+00:00"
+  },
+  {
+    "id": "acc-bank",
+    "name": "Everyday Checking",
+    "type": "bank",
+    "currency": "USD",
+    "opening_balance": "1800.00",
+    "archived": false,
+    "created_at": "2026-12-02T18:16:15+00:00"
+  }
+]

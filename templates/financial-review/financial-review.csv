@@ -1,0 +1,7 @@
+metric,this_period,last_period,target,currency,note
+cash_flow,750.00,620.00,800.00,USD,overtime helped
+savings_rate,0.13,0.10,0.20,,below target
+dti,0.08,0.09,0.10,,student loan only
+coverage_months,2.78,2.40,4.00,USD,rebuilding
+safe_to_spend,410.00,380.00,400.00,USD,on track
+debt_total,15500.00,15800.00,14000.00,USD,paying down

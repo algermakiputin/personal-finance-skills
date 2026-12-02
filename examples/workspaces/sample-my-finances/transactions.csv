@@ -1,0 +1,6 @@
+id,type,date,description,amount,currency,account_id,from_account_id,to_account_id,category_id,debt_id,notes,created_at
+tx-pay,income,2026-11-01,November salary,3200.00,USD,acc-bank,,,cat-salary,,,2026-12-02T18:16:15+00:00
+tx-gro,expense,2026-11-04,Weekly groceries,86.40,USD,acc-bank,,,cat-food,,,2026-12-02T18:16:15+00:00
+tx-bus,expense,2026-11-05,Bus pass,45.00,USD,acc-cash,,,cat-transport,,,2026-12-02T18:16:15+00:00
+tx-move,transfer,2026-11-06,ATM withdrawal,100.00,USD,,acc-bank,acc-cash,,,,2026-12-02T18:16:15+00:00
+tx-debtpay,expense,2026-11-08,Card payment,100.00,USD,acc-bank,,,cat-food,debt-card,,2026-12-02T18:16:15+00:00

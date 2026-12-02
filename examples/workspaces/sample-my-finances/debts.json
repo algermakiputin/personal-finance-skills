@@ -1,0 +1,10 @@
+[
+  {
+    "id": "debt-card",
+    "name": "Sample Card (fictional)",
+    "currency": "USD",
+    "balance": "540.00",
+    "apr": "0.2499",
+    "minimum_payment": "25.00"
+  }
+]

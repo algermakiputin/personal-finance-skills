@@ -1,0 +1,7 @@
+label,amount,due_day,frequency,autopay,currency
+rent,1100.00,1,monthly,yes,USD
+electric,85.00,8,monthly,yes,USD
+internet,60.00,12,monthly,yes,USD
+phone plan,45.00,15,monthly,yes,USD
+streaming,12.99,20,monthly,yes,USD
+insurance premium,300.00,10,quarterly,no,USD

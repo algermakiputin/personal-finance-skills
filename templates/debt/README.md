@@ -1,0 +1,1 @@
+# Debt templates (stub)

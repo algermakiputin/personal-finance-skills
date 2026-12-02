@@ -1,0 +1,42 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  github-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests
+      - name: Run validator
+        run: python3 tooling/validation/validate.py --root . --run-cli --strict
+      - name: Build dist artifacts
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          python3 tooling/packaging/package.py --root . --version "$VERSION"
+          cd dist && sha256sum -c SHA256SUMS
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/personal-finance-manager.zip
+            dist/debt-payoff-planner.zip
+            dist/personal-finance-skills.zip
+            dist/chatgpt-personal-finance-kit.zip
+            dist/chatgpt-debt-payoff-kit.zip
+            dist/financial-templates.zip
+            dist/manifest.json
+            dist/SHA256SUMS
+          body: |
+            Native skills (SKILL.md bundles) plus manual ChatGPT prompt kits
+            and CSV templates. See manifest.json for checksums and install map.
+            Verify: `cd dist && sha256sum -c SHA256SUMS`.

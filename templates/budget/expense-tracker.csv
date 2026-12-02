@@ -1,0 +1,9 @@
+date,label,amount,currency,category,note
+2026-11-01,rent november,1100.00,USD,needs,bank transfer
+2026-11-02,grocery run,86.40,USD,needs,weekly shop
+2026-11-03,metro top up,45.00,USD,needs,commute
+2026-11-04,lunch with sam,24.50,USD,wants,dining out
+2026-11-06,streaming monthly,12.99,USD,wants,subscription
+2026-11-08,pharmacy,18.75,USD,needs,medication
+2026-11-10,grocery run,92.10,USD,needs,weekly shop
+2026-11-12,bookstore,31.00,USD,wants,gift

@@ -1,0 +1,7 @@
+month,label,planned_payment,actual_payment,remaining,currency,status
+1,Store Card,355.00,355.00,869.99,USD,paid
+1,Visa,120.00,120.00,4760.00,USD,paid
+2,Store Card,355.00,355.00,532.72,USD,paid
+2,Visa,120.00,120.00,4719.33,USD,paid
+3,Store Card,355.00,,188.32,USD,planned
+3,Visa,120.00,,4678.00,USD,planned
