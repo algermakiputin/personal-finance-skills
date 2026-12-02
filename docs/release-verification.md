@@ -11,10 +11,8 @@ the same way; its record lives in `CHANGELOG.md` history.)
 - Repo: `personal-finance-skills/` (uncommitted; no git repo
   initialized yet — see unresolved)
 
-No cross-platform runs were performed locally. The CI matrix
-(`.github/workflows/tests.yml`: Ubuntu + Python 3.10–3.13) defines the
-target coverage, but **no CI results are claimed here** — nothing has
-been pushed, so no workflow has ever run.
+No cross-platform runs were performed locally. CI results below are
+quoted from real GitHub Actions runs with run URLs as evidence.
 
 ## 1. Unit + tooling tests
 
@@ -41,6 +39,11 @@ inline echo, export layout, multi-currency, migration, CLI errors) +
 22 `test_providers` (conversation records, all 9 MCP tool parsers,
 truncation/unparsed/unknown-tool handling, scope matrix, freshness
 states).
+
+CI confirmation: `tests` workflow manually dispatched on `main`
+(`567532d`) — **success** across the Ubuntu × Python 3.10–3.13 matrix,
+including vendor-match and stdlib-only checks. Evidence:
+`https://github.com/algermakiputin/personal-finance-skills/actions/runs/46946132074`.
 
 ## 2. Validator
 
@@ -125,8 +128,13 @@ collection). USPTO/EUIPO screen still not performed. Full record:
 
 ## 7. Explicitly NOT run
 
-- CI workflows: configured but never executed — no push has occurred.
-- Windows / Linux installs, and Python 3.10–3.13 interpreters.
+- Push-triggered CI runs: `push` events had not dispatched any runs as
+  of `567532d` (manual `workflow_dispatch` works; see run above). Under
+  investigation — next push is the test.
+- `validate-skills`, `security`, `package` workflows: not yet run
+  (manually dispatchable from the Actions tab).
+- Windows installs and macOS/Windows interpreters beyond local 3.9.6.
+  (Ubuntu + 3.10–3.13 covered by the green `tests` matrix.)
 - Real claude.ai / ChatGPT / API skill uploads or MCP connection flows
   (ChatGPT MCP path UNVERIFIED; Claude path per Hunter Vault's own
   checklist, not re-run here).
