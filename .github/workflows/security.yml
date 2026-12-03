@@ -19,7 +19,7 @@ jobs:
         run: python3 tooling/build/vendor.py check-deps --root .
       - name: Secret + safety validation
         run: python3 tooling/validation/validate.py --root . --strict
-      - name: Dependency audit (expected: zero third-party deps)
+      - name: "Dependency audit (expected: zero third-party deps)"
         continue-on-error: true
         run: |
           python3 -m pip install --quiet pip-audit || echo "pip-audit unavailable; skipping"
