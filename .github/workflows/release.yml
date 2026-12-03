@@ -3,6 +3,12 @@ name: release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to (re)build the release for (e.g. v1.2.0)"
+        required: true
+        default: "v1.2.0"
 
 permissions:
   contents: write
@@ -21,19 +27,16 @@ jobs:
         run: python3 tooling/validation/validate.py --root . --run-cli --strict
       - name: Build dist artifacts
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
+          REF="${{ inputs.tag || github.ref_name }}"
+          VERSION="${REF#v}"
           python3 tooling/packaging/package.py --root . --version "$VERSION"
           cd dist && sha256sum -c SHA256SUMS
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
           files: |
-            dist/personal-finance-manager.zip
-            dist/debt-payoff-planner.zip
-            dist/personal-finance-skills.zip
-            dist/chatgpt-personal-finance-kit.zip
-            dist/chatgpt-debt-payoff-kit.zip
-            dist/financial-templates.zip
+            dist/*.zip
             dist/manifest.json
             dist/SHA256SUMS
           body: |
