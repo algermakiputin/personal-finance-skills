@@ -25,7 +25,7 @@ jobs:
           python3 -m pip install --quiet pip-audit || echo "pip-audit unavailable; skipping"
           python3 -m pip_audit --desc || echo "pip-audit found no Python deps to scan (stdlib-only project)"
       - name: Gitleaks secret scan
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@v3
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
