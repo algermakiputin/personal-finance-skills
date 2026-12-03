@@ -51,7 +51,10 @@ SKILLS = ("personal-finance-manager", "debt-payoff-planner",
           "savings-planner", "safe-to-spend",
           "household-finance", "financial-health-check",
           "subscription-auditor", "financial-habit-coach",
-          "gaming-hobby-finance")
+          "gaming-hobby-finance",
+          "financial-reset", "financial-year-review",
+          "emergency-fund-planner", "purchase-affordability",
+          "net-worth-tracker")
 DEFAULT_EPOCH = int(datetime.datetime(
     2026, 12, 3, tzinfo=datetime.timezone.utc).timestamp())
 
@@ -174,6 +177,58 @@ KITS = (
         ),
         "description": "Manual prompt kit: hobby budgets and save-up "
                        "plans. Copy-paste / Custom GPT. NOT a native skill.",
+    },
+    {
+        "name": "chatgpt-financial-reset-kit",
+        "title": "ChatGPT Financial Reset Kit (prompt kit, not a skill)",
+        "templates": ("financial-reset",),
+        "examples": (
+            "33-fresh-start.md", "34-tight-month.md",
+        ),
+        "description": "Manual prompt kit: stabilization triage and "
+                       "shortfall plans. Copy-paste / Custom GPT. "
+                       "NOT a native skill.",
+    },
+    {
+        "name": "chatgpt-financial-year-review-kit",
+        "title": "ChatGPT Financial Year Review Kit (prompt kit, not a skill)",
+        "templates": ("financial-year-review",),
+        "examples": (
+            "35-year-in-review.md", "36-december-check.md",
+        ),
+        "description": "Manual prompt kit: annual rollups and drift "
+                       "checks. Copy-paste / Custom GPT. NOT a native skill.",
+    },
+    {
+        "name": "chatgpt-emergency-fund-planner-kit",
+        "title": "ChatGPT Emergency Fund Planner Kit (prompt kit, not a skill)",
+        "templates": ("emergency-fund-planner",),
+        "examples": (
+            "37-first-buffer.md", "38-fill-the-gap.md",
+        ),
+        "description": "Manual prompt kit: buffer tiers and coverage "
+                       "pacing. Copy-paste / Custom GPT. NOT a native skill.",
+    },
+    {
+        "name": "chatgpt-purchase-affordability-kit",
+        "title": "ChatGPT Purchase Affordability Kit (prompt kit, not a skill)",
+        "templates": ("purchase-affordability",),
+        "examples": (
+            "39-can-i-buy-it.md", "40-save-up-plan.md",
+        ),
+        "description": "Manual prompt kit: true-cost verdicts and "
+                       "save-up plans. Copy-paste / Custom GPT. "
+                       "NOT a native skill.",
+    },
+    {
+        "name": "chatgpt-net-worth-tracker-kit",
+        "title": "ChatGPT Net Worth Tracker Kit (prompt kit, not a skill)",
+        "templates": ("net-worth-tracker",),
+        "examples": (
+            "41-first-snapshot.md", "42-quarterly-track.md",
+        ),
+        "description": "Manual prompt kit: snapshots and quarterly "
+                       "tracks. Copy-paste / Custom GPT. NOT a native skill.",
     },
 )
 

@@ -1,0 +1,10 @@
+bucket,label,amount,frequency,notes
+income,pay,3200.00,monthly,take home
+essential,rent,1400.00,monthly,top priority
+essential,groceries,450.00,monthly,
+essential,utilities,180.00,monthly,
+essential,transport,120.00,monthly,
+minimum,Card A,85.00,monthly,no extra yet
+minimum,Card B,60.00,monthly,no extra yet
+target,buffer top up,200.00,monthly,skip on shortfall
+target,savings,100.00,monthly,skip on shortfall

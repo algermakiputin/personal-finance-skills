@@ -1,0 +1,5 @@
+month,income,expenses,savings_rate,biggest_category,notes
+2026-01,4000.00,1900.00,0.5250,Rent,steady start
+2026-06,4000.00,1900.00,0.5250,Rent,midyear calm
+2026-11,4000.00,1900.00,0.5250,Rent,baseline month
+2026-12,4000.00,2400.00,0.4000,Food,holiday cooking spike

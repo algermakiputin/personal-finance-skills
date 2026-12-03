@@ -79,6 +79,21 @@ EXTRA_REQUIRED_REFS = {
     "gaming-hobby-finance": [
         "hobby-walkthrough.md", "ledger-guide.md", "connected-mode.md",
     ],
+    "financial-reset": [
+        "reset-walkthrough.md", "ledger-guide.md", "connected-mode.md",
+    ],
+    "financial-year-review": [
+        "year-walkthrough.md", "ledger-guide.md", "connected-mode.md",
+    ],
+    "emergency-fund-planner": [
+        "emergency-walkthrough.md", "ledger-guide.md", "connected-mode.md",
+    ],
+    "purchase-affordability": [
+        "purchase-walkthrough.md", "ledger-guide.md", "connected-mode.md",
+    ],
+    "net-worth-tracker": [
+        "networth-walkthrough.md", "ledger-guide.md", "connected-mode.md",
+    ],
 }
 REQUIRED_REFS = {
     skill: list(DEFAULT_REQUIRED_REFS) + extras
@@ -96,6 +111,11 @@ SKILL_WRAPPERS = {
     "subscription-auditor": "subscriptions.py",
     "financial-habit-coach": "habits.py",
     "gaming-hobby-finance": "hobby.py",
+    "financial-reset": "reset.py",
+    "financial-year-review": "yearly.py",
+    "emergency-fund-planner": "emergency.py",
+    "purchase-affordability": "purchase.py",
+    "net-worth-tracker": "networth.py",
 }
 # Must match tooling/build/vendor.py ENGINE_MODULES exactly (order too);
 # tests/test_tooling.py asserts the equality so the two never drift apart.

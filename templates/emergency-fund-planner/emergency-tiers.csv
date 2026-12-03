@@ -1,0 +1,4 @@
+tier,months,target,remaining,months_to_fill,status
+starter,1,2500.00,1300.00,5,next
+covered,3,7500.00,6300.00,21,planned
+resilient,6,15000.00,13800.00,46,planned

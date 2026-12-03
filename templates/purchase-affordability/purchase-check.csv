@@ -1,0 +1,7 @@
+line,label,amount,notes
+price,laptop,899.00,sticker
+tax,sales tax 8pct,71.92,rate 0.08
+fee,shipping,19.00,
+total,true cost,989.92,price plus tax plus fees
+budget,safe to spend,500.00,verdict not affordable
+plan,save up,150.00,per month for 6 months
