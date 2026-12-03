@@ -12,6 +12,12 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tooling" / "packaging"))
+sys.path.insert(0, str(ROOT / "tooling" / "validation"))
+sys.path.insert(0, str(ROOT / "tooling" / "build"))
+import package as packager
+import validate as validator_mod
+import vendor as vendor_mod
 
 
 class ValidatorTest(unittest.TestCase):
@@ -48,6 +54,10 @@ class VendorTest(unittest.TestCase):
              "check-deps", "--root", str(ROOT)],
             capture_output=True, timeout=60, text=True)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
+    def test_engine_modules_match_validator(self):
+        self.assertEqual(validator_mod.ENGINE_MODULES,
+                         vendor_mod.ENGINE_MODULES)
 
 
 class PackagingTest(unittest.TestCase):
@@ -98,14 +108,15 @@ class PackagingTest(unittest.TestCase):
                     "repository", "skills", "prompt_kits", "files",
                     "install", "website", "kinds"):
             self.assertIn(key, manifest, key)
-        self.assertEqual(len(manifest["skills"]), 2)
-        self.assertEqual(len(manifest["prompt_kits"]), 2)
+        self.assertEqual(len(manifest["skills"]), len(packager.SKILLS))
+        self.assertEqual(len(manifest["prompt_kits"]), len(packager.KITS))
         self.assertIn("/skills/personal-finance-manager",
                       manifest["website"]["routes"])
 
     def test_sums_match(self):
         sums = (ROOT / "dist" / "SHA256SUMS").read_text().splitlines()
-        self.assertGreaterEqual(len(sums), 7)
+        expected = len(packager.SKILLS) + len(packager.KITS) + 3
+        self.assertGreaterEqual(len(sums), expected)
         for line in sums:
             digest, name = line.split()
             data = (ROOT / "dist" / name).read_bytes()

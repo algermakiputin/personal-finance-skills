@@ -14,6 +14,7 @@ from copy import deepcopy
 from decimal import Decimal
 from typing import Any, Mapping, Sequence
 
+from .budget import normalize_entries
 from .money import (
     Assumptions,
     RoundingConfig,
@@ -29,6 +30,7 @@ __all__ = [
     "monthly_interest",
     "simulate",
     "compare_strategies",
+    "reset_plan",
 ]
 
 MAX_MONTHS = 1200
@@ -321,5 +323,119 @@ def compare_strategies(payload: Mapping[str, Any]) -> dict:
         "assumptions": [
             "Both strategies simulated on identical inputs and budget.",
             "lower_interest_strategy compares total interest only.",
+        ],
+    }
+
+
+def reset_plan(payload: Mapping[str, Any]) -> dict:
+    """30-day minimums-first stabilization plan.
+
+    Payload: {income, essentials, debts? [{label, minimum_payment}],
+    buffer_target="0", savings_target="0", currency?, rounding?}.
+    Triage order: essentials, then every debt minimum, then buffer top-up
+    to target, then the savings target; whatever remains is extra.
+    Status: stable (extra left), tight (exactly covered), shortfall
+    (income does not cover essentials + minimums).
+    """
+    if not isinstance(payload, Mapping):
+        raise ValidationError("Request must be an object.")
+    rounding = RoundingConfig.from_mapping(payload.get("rounding"))
+    income_in = payload.get("income", [])
+    essentials_in = payload.get("essentials", [])
+    if not isinstance(income_in, Sequence) or isinstance(income_in, (str, bytes)):
+        raise ValidationError("income must be a list of entries.")
+    if not isinstance(essentials_in, Sequence) or isinstance(
+            essentials_in, (str, bytes)):
+        raise ValidationError("essentials must be a list of entries.")
+    debts_in = payload.get("debts", [])
+    if not isinstance(debts_in, Sequence) or isinstance(debts_in, (str, bytes)):
+        raise ValidationError("debts must be a list of debt objects.")
+    minimums = []
+    for i, debt in enumerate(debts_in):
+        if not isinstance(debt, Mapping):
+            raise ValidationError(f"debts[{i}] must be an object.")
+        label = debt.get("label", "")
+        if not isinstance(label, str) or not label.strip():
+            raise ValidationError(f"debts[{i}].label must be a non-empty string.")
+        minimum = parse_amount(debt.get("minimum_payment"),
+                               name=f"debts[{i}].minimum_payment")
+        entry = {"label": label.strip(), "amount": to_str(minimum)}
+        if debt.get("currency") is not None:
+            entry["currency"] = debt["currency"]
+        minimums.append(entry)
+    currency = check_currency(
+        list(income_in) + list(essentials_in) + minimums, payload.get("currency")
+    )
+    income_total = Decimal(normalize_entries(income_in, rounding=rounding)["total"])
+    essentials_total = Decimal(
+        normalize_entries(essentials_in, rounding=rounding)["total"]
+    )
+    minimums_total = Decimal(
+        normalize_entries(
+            [{"label": m["label"], "amount": m["amount"],
+              "frequency": "monthly",
+              **({"currency": m["currency"]} if "currency" in m else {})}
+             for m in minimums],
+            rounding=rounding,
+        )["total"]
+    )
+    buffer_target = parse_amount(payload.get("buffer_target", "0"),
+                                 name="buffer_target")
+    savings_target = parse_amount(payload.get("savings_target", "0"),
+                                  name="savings_target")
+    committed = essentials_total + minimums_total
+    shortfall = max(committed - income_total, Decimal(0))
+    if shortfall > 0:
+        buffer_funded = Decimal(0)
+        savings_funded = Decimal(0)
+        extra = Decimal(0)
+        status = "shortfall"
+    else:
+        rest = income_total - committed
+        buffer_funded = min(rest, buffer_target)
+        rest -= buffer_funded
+        savings_funded = min(rest, savings_target)
+        rest -= savings_funded
+        extra = rest
+        status = "stable" if extra > 0 else "tight"
+    steps = [
+        {"step": 1, "action": "Cover essentials (rent, food, transport, bills).",
+         "amount": to_str(quantize(essentials_total, rounding))},
+        {"step": 2, "action": "Pay every debt minimum on time; no extra yet.",
+         "amount": to_str(quantize(minimums_total, rounding))},
+        {"step": 3, "action": "Top up the buffer toward its target.",
+         "amount": to_str(quantize(buffer_funded, rounding))},
+        {"step": 4, "action": "Move the savings target.",
+         "amount": to_str(quantize(savings_funded, rounding))},
+        {"step": 5, "action": "Extra available after the minimums-first order.",
+         "amount": to_str(quantize(extra, rounding))},
+    ]
+    if status == "shortfall":
+        steps.append({
+            "step": 6,
+            "action": "Income falls short: pause savings and non-essentials, "
+                      "then cover essentials and minimums before anything else.",
+            "amount": to_str(quantize(shortfall, rounding)),
+        })
+    return {
+        "income_total": to_str(quantize(income_total, rounding)),
+        "essentials_total": to_str(quantize(essentials_total, rounding)),
+        "minimums_total": to_str(quantize(minimums_total, rounding)),
+        "committed_total": to_str(quantize(committed, rounding)),
+        "buffer_target": to_str(quantize(buffer_target, rounding)),
+        "buffer_funded": to_str(quantize(buffer_funded, rounding)),
+        "savings_target": to_str(quantize(savings_target, rounding)),
+        "savings_funded": to_str(quantize(savings_funded, rounding)),
+        "extra_available": to_str(quantize(extra, rounding)),
+        "shortfall": to_str(quantize(shortfall, rounding)),
+        "status": status,
+        "steps": steps,
+        "currency": currency,
+        "assumptions": [
+            "Minimums-first order: essentials, debt minimums, buffer, "
+            "savings target, then extra.",
+            "Income and essentials are monthly-normalized; minimums and "
+            "targets are taken as monthly amounts.",
+            "A shortfall pauses savings and extras; it never invents income.",
         ],
     }

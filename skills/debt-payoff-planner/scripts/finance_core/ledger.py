@@ -30,13 +30,15 @@ import os
 import re
 import uuid
 from copy import deepcopy
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
+from decimal import Decimal
 from typing import Any
 
 from .money import (
     FinanceError,
     RoundingConfig,
     ValidationError,
+    check_currency,
     parse_amount,
     quantize,
     to_str,
@@ -87,6 +89,7 @@ MAX_FILE_BYTES = 5 * 1024 * 1024
 MAX_CELL_CHARS = 2000
 MAX_HISTORY = 50
 MAX_BACKUPS = 5
+MAX_RECURRING_GROUPS = 500
 
 _DATE_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
 _PERIOD_RE = re.compile(r"^(\d{4})-(0[1-9]|1[0-2])$")
@@ -889,6 +892,587 @@ def monthly_report(ws: dict, period: str) -> dict:
                        "transfers": count_tx}}
 
 
+def _median_decimal(values: list) -> Any:
+    ordered = sorted(values)
+    mid = len(ordered) // 2
+    if len(ordered) % 2:
+        return ordered[mid]
+    return (ordered[mid - 1] + ordered[mid]) / 2
+
+
+def _median_int(values: list) -> int:
+    ordered = sorted(values)
+    mid = len(ordered) // 2
+    if len(ordered) % 2:
+        return ordered[mid]
+    return (ordered[mid - 1] + ordered[mid] + 1) // 2
+
+
+def _parse_iso_day(value: Any, *, name: str):
+    """Parse a YYYY-MM-DD calendar date (no datetimes accepted)."""
+    return date.fromisoformat(_check_date(value, name=name))
+
+
+def _today_iso() -> str:
+    return datetime.now(timezone.utc).date().isoformat()
+
+
+def _guess_frequency(median_days: int) -> str | None:
+    if 6 <= median_days <= 8:
+        return "weekly"
+    if 9 <= median_days <= 17:
+        return "biweekly"
+    if 27 <= median_days <= 33:
+        return "monthly"
+    if 85 <= median_days <= 100:
+        return "quarterly"
+    if 170 <= median_days <= 200:
+        return "semi-annual"
+    if 350 <= median_days <= 380:
+        return "annual"
+    if 6 <= median_days <= 370:
+        return "every_%d_days" % median_days
+    return None
+
+
+def _recurring_leg(tx: dict) -> str:
+    if tx.get("type") == "transfer":
+        return "%s>%s" % (tx.get("from_account_id", ""),
+                          tx.get("to_account_id", ""))
+    return tx.get("account_id", "")
+
+
+def recurring_detect(ws: dict, params: dict) -> dict:
+    """Detect recurring charges/income from workspace transactions.
+
+    Groups by (type, normalized description, account leg, currency);
+    a group is recurring when it has >= min_occurrences hits on a
+    roughly regular cadence (every gap within max(4 days, 25%) of the
+    median gap, median 6-370 days). Amount stability is reported but
+    never gates recurrence, so variable bills still surface.
+    """
+    params = _is_mapping(params, name="params")
+    min_hits = params.get("min_occurrences", 3)
+    if isinstance(min_hits, bool) or not isinstance(min_hits, int) \
+            or min_hits < 2:
+        raise ValidationError("min_occurrences must be an integer >= 2.")
+    tolerance = parse_amount(params.get("amount_tolerance", "2.00"),
+                             name="amount_tolerance")
+    types = params.get("types", ["expense", "income"])
+    if not isinstance(types, list) or not types:
+        raise ValidationError("types must be a non-empty list.")
+    for entry in types:
+        if entry not in TX_TYPES:
+            raise ValidationError(
+                f"types entry {entry!r} unknown; expected {list(TX_TYPES)}.")
+    wanted = set(types)
+    groups: dict = {}
+    for tx in ws.get("transactions", []) or []:
+        if not isinstance(tx, dict) or tx.get("type") not in wanted:
+            continue
+        try:
+            day = _parse_iso_day(tx.get("date"), name="date")
+            amount = parse_amount(tx.get("amount"), name="amount")
+        except ValidationError:
+            continue
+        key = (tx.get("type", ""), _norm_desc(tx.get("description", "")),
+               _recurring_leg(tx), tx.get("currency", ""))
+        groups.setdefault(key, {"sample": tx, "hits": []})
+        groups[key]["hits"].append((day, amount))
+    candidates = []
+    for key, group in groups.items():
+        hits = sorted(group["hits"])
+        if len(hits) < 2:
+            continue
+        ttype, norm, leg, code = key
+        days = [hit[0] for hit in hits]
+        amounts = [hit[1] for hit in hits]
+        gaps = [(days[i] - days[i - 1]).days for i in range(1, len(days))]
+        median_gap = _median_int(gaps)
+        window = max(4, (median_gap + 2) // 4)
+        regular = all(abs(gap - median_gap) <= window for gap in gaps)
+        in_range = 6 <= median_gap <= 370
+        recurring = len(hits) >= min_hits and regular and in_range
+        if not in_range:
+            reason = "median gap %d days is outside the 6-370 day band" % median_gap
+        elif not regular:
+            reason = "gaps vary beyond the regular window"
+        elif len(hits) < min_hits:
+            reason = "only %d occurrence(s); need %d" % (len(hits), min_hits)
+        else:
+            reason = "regular cadence"
+        median_amount = _median_decimal(amounts)
+        amount_stable = (max(amounts) - min(amounts)) <= tolerance
+        frequency = _guess_frequency(median_gap) if regular and in_range else None
+        candidates.append({
+            "description": group["sample"].get("description", ""),
+            "normalized": norm,
+            "type": ttype,
+            "account_leg": leg,
+            "currency": code,
+            "count": len(hits),
+            "first_date": days[0].isoformat(),
+            "last_date": days[-1].isoformat(),
+            "median_interval_days": median_gap,
+            "frequency_guess": frequency,
+            "amount_median": to_str(quantize(median_amount)),
+            "amount_min": to_str(quantize(min(amounts))),
+            "amount_max": to_str(quantize(max(amounts))),
+            "amount_stable": amount_stable,
+            "recurring": recurring,
+            "reason": reason,
+            "next_expected": (days[-1] + timedelta(days=median_gap)).isoformat()
+            if recurring else None,
+        })
+    candidates.sort(key=lambda c: (not c["recurring"], -c["count"],
+                                   c["normalized"]))
+    truncated = len(candidates) > MAX_RECURRING_GROUPS
+    shown = candidates[:MAX_RECURRING_GROUPS]
+    return {
+        "candidates": shown,
+        "groups_seen": len(candidates),
+        "recurring_count": sum(1 for c in candidates if c["recurring"]),
+        "min_occurrences": min_hits,
+        "amount_tolerance": to_str(quantize(tolerance)),
+        "truncated": truncated,
+        "assumptions": [
+            "Groups share type, description (normalized), account, and "
+            "currency; transfers group by both legs.",
+            "Regular means every gap sits within max(4 days, 25%) of the "
+            "median gap, with the median inside 6-370 days.",
+            "Amount stability is informational only; variable bills still "
+            "count as recurring when their timing is regular.",
+        ],
+    }
+
+
+def review_cadence(ws: dict, params: dict) -> dict:
+    """Review rhythm from manifest history, in kind, streak-free words.
+
+    Counts mutating operations in the trailing 7/30 days (as_of default
+    today UTC). Status is getting_started / active / steady / resting;
+    notes encourage without shaming, and no streak is ever tracked.
+    """
+    params = _is_mapping(params, name="params")
+    as_of_raw = params.get("as_of") or _today_iso()
+    as_of = _parse_iso_day(as_of_raw, name="as_of")
+    history = ws.get("history", []) or []
+    by_type: dict = {}
+    ops_7 = ops_30 = 0
+    last_day = None
+    for entry in history:
+        if not isinstance(entry, dict):
+            continue
+        op = str(entry.get("operation", ""))
+        by_type[op] = by_type.get(op, 0) + 1
+        try:
+            at = datetime.fromisoformat(
+                str(entry.get("at", "")).replace("Z", "+00:00"))
+            entry_day = at.date()
+        except ValueError:
+            continue
+        if last_day is None or entry_day > last_day:
+            last_day = entry_day
+        age = (as_of - entry_day).days
+        if 0 <= age <= 7:
+            ops_7 += 1
+        if 0 <= age <= 30:
+            ops_30 += 1
+    days_since = (as_of - last_day).days if last_day else None
+    transactions_total = sum(1 for tx in ws.get("transactions", []) or []
+                             if isinstance(tx, dict))
+    if not history:
+        status = "getting_started"
+        notes = ["Just getting started — one small review is a great "
+                 "first step, whenever suits you."]
+    elif days_since is not None and days_since <= 7:
+        status = "active"
+        notes = ["A good rhythm — you have checked in within the last "
+                 "7 days. Every review counts."]
+    elif days_since is not None and days_since <= 30:
+        status = "steady"
+        notes = ["You are checking in this month — even a quick glance "
+                 "keeps the picture fresh."]
+    else:
+        status = "resting"
+        notes = ["No recent reviews — a quick look whenever suits you is "
+                 "plenty. Past progress is all still here."]
+    return {
+        "as_of": as_of.isoformat(),
+        "revision": ws.get("revision", 0),
+        "history_entries": len(history),
+        "history_may_be_truncated": len(history) >= MAX_HISTORY,
+        "operations_by_type": dict(sorted(by_type.items())),
+        "operations_last_7d": ops_7,
+        "operations_last_30d": ops_30,
+        "transactions_total": transactions_total,
+        "last_activity_at": last_day.isoformat() if last_day else None,
+        "days_since_activity": days_since,
+        "status": status,
+        "notes": notes,
+        "assumptions": [
+            "History keeps the newest %d operations; older rhythm is out "
+            "of view, not forgotten." % MAX_HISTORY,
+            "Only mutating operations append history; reads leave no trace.",
+            "Status words describe recency kindly — nothing here tracks a "
+            "streak or punishes a pause.",
+        ],
+    }
+
+
+def annual_rollup(ws: dict, params: dict) -> dict:
+    """Twelve monthly reports folded into one annual rollup.
+
+    Composes monthly_report for every month of ``year`` (YYYY) and sums
+    per currency — never converting. Savings rates reuse the monthly
+    convention (4dp, HALF_UP).
+    """
+    params = _is_mapping(params, name="params")
+    year_raw = params.get("year", "")
+    if not isinstance(year_raw, str) or not re.fullmatch(r"\d{4}", year_raw):
+        raise ValidationError(f"year must be YYYY, got {year_raw!r}.")
+    year = int(year_raw)
+    if not 1900 <= year <= 2100:
+        raise ValidationError(f"year {year_raw!r} is outside 1900-2100.")
+    months = []
+    income: dict = {}
+    expenses: dict = {}
+    transfers: dict = {}
+    debt_paid: dict = {}
+    counts = {"income": 0, "expenses": 0, "transfers": 0}
+    by_category: dict = {}
+    for month_no in range(1, 13):
+        period = "%s-%02d" % (year_raw, month_no)
+        report = monthly_report(ws, period)
+        months.append({
+            "period": period,
+            "income": report["income"],
+            "expenses": report["expenses"],
+            "transfers": report["transfers"],
+            "debt_payments": report["debt_payments"],
+            "savings_rate": report["savings_rate"],
+            "counts": report["counts"],
+        })
+        for bucket, key in ((income, "income"), (expenses, "expenses"),
+                            (transfers, "transfers"),
+                            (debt_paid, "debt_payments")):
+            for code, total in report[key].items():
+                bucket[code] = bucket.get(code, Decimal(0)) + Decimal(total)
+        for key in counts:
+            counts[key] += report["counts"][key]
+        for row in report["by_category"]:
+            slot = by_category.setdefault(
+                (row["label"], row["currency"]),
+                {"label": row["label"], "currency": row["currency"],
+                 "total": Decimal(0), "count": 0})
+            slot["total"] += Decimal(row["total"])
+            slot["count"] += row["count"]
+    money = lambda m: {code: to_str(quantize(total))
+                       for code, total in sorted(m.items())}
+    rates = {}
+    for code in sorted(set(income) | set(expenses)):
+        earned = income.get(code, Decimal(0))
+        spent = expenses.get(code, Decimal(0))
+        if earned > 0:
+            rates[code] = to_str(quantize(
+                (earned - spent) / earned,
+                RoundingConfig(mode="HALF_UP", places=4)))
+    cats = [{"label": slot["label"], "currency": slot["currency"],
+             "total": to_str(quantize(slot["total"])), "count": slot["count"]}
+            for slot in sorted(by_category.values(),
+                               key=lambda s: s["total"], reverse=True)]
+    return {
+        "year": year_raw,
+        "months": months,
+        "annual": {
+            "income": money(income),
+            "expenses": money(expenses),
+            "transfers": money(transfers),
+            "debt_payments": money(debt_paid),
+            "savings_rate": rates,
+            "counts": counts,
+        },
+        "by_category": cats,
+        "assumptions": [
+            "Composes the same monthly_report used by ledger_report, so "
+            "annual figures always agree with the twelve months.",
+            "Every total stays in its own currency; nothing is converted.",
+            "Annual savings_rate = (income - expenses) / income per currency.",
+        ],
+    }
+
+
+def _delta_cell(value_a: Any, value_b: Any, rounding: RoundingConfig) -> dict:
+    amount_a = Decimal(value_a)
+    amount_b = Decimal(value_b)
+    delta = amount_b - amount_a
+    if amount_a == 0:
+        pct = None
+    else:
+        pct = to_str(quantize(delta / amount_a, rounding))
+    return {
+        "a": to_str(quantize(amount_a, rounding)),
+        "b": to_str(quantize(amount_b, rounding)),
+        "delta": to_str(quantize(delta, rounding)),
+        "pct": pct,
+    }
+
+
+def period_compare(ws: dict, params: dict) -> dict:
+    """Month-over-month comparison of two periods with outlier flags.
+
+    Compares monthly_report(period_a) against monthly_report(period_b);
+    deltas are b - a. Categories flag as spike/drop past
+    outlier_threshold (default 50%), or new/gone when one side is zero;
+    moves smaller than min_delta (default 5.00) never flag.
+    """
+    params = _is_mapping(params, name="params")
+    rounding = RoundingConfig.from_mapping(params.get("rounding"))
+    period_a = _check_period(params.get("period_a"))
+    period_b = _check_period(params.get("period_b"))
+    if period_a == period_b:
+        raise ValidationError("period_a and period_b must differ.")
+    threshold = parse_amount(params.get("outlier_threshold", "0.50"),
+                             name="outlier_threshold")
+    if threshold > 10:
+        raise ValidationError("outlier_threshold must be between 0 and 10.")
+    min_delta = parse_amount(params.get("min_delta", "5.00"), name="min_delta")
+    report_a = monthly_report(ws, period_a)
+    report_b = monthly_report(ws, period_b)
+    compared = {}
+    for key in ("income", "expenses", "transfers", "debt_payments"):
+        codes = sorted(set(report_a[key]) | set(report_b[key]))
+        compared[key] = {
+            code: _delta_cell(report_a[key].get(code, "0"),
+                              report_b[key].get(code, "0"), rounding)
+            for code in codes
+        }
+    cats_a = {(row["label"], row["currency"]): Decimal(row["total"])
+              for row in report_a["by_category"]}
+    cats_b = {(row["label"], row["currency"]): Decimal(row["total"])
+              for row in report_b["by_category"]}
+    categories = []
+    for label, code in sorted(set(cats_a) | set(cats_b)):
+        amount_a = cats_a.get((label, code), Decimal(0))
+        amount_b = cats_b.get((label, code), Decimal(0))
+        cell = _delta_cell(to_str(amount_a), to_str(amount_b), rounding)
+        if max(amount_a, amount_b) < min_delta:
+            flag = None
+        elif amount_a == 0:
+            flag = "new"
+        elif amount_b == 0:
+            flag = "gone"
+        elif cell["pct"] is not None and Decimal(cell["pct"]) >= threshold:
+            flag = "spike"
+        elif cell["pct"] is not None and Decimal(cell["pct"]) <= -threshold:
+            flag = "drop"
+        else:
+            flag = None
+        categories.append({"label": label, "currency": code, **cell,
+                           "flag": flag})
+    outliers = sorted(
+        [row for row in categories if row["flag"]],
+        key=lambda row: (-abs(Decimal(row["delta"])), row["label"]))
+    return {
+        "period_a": period_a,
+        "period_b": period_b,
+        "income": compared["income"],
+        "expenses": compared["expenses"],
+        "transfers": compared["transfers"],
+        "debt_payments": compared["debt_payments"],
+        "categories": categories,
+        "outliers": outliers,
+        "outlier_threshold": to_str(quantize(threshold, rounding)),
+        "min_delta": to_str(quantize(min_delta, rounding)),
+        "assumptions": [
+            "Deltas are period_b - period_a; pct is null when period_a is 0.",
+            "Flags: new/gone when one side is zero, spike/drop past the "
+            "threshold; moves under min_delta never flag.",
+            "Categories match on (label, currency); renamed categories show "
+            "as a gone + new pair.",
+        ],
+    }
+
+
+def _net_lines_workspace(ws: dict) -> tuple:
+    assets = []
+    liabilities = []
+    for row in account_balances(ws)["accounts"]:
+        balance = parse_amount(row["balance"], name="balance",
+                               allow_negative=True)
+        line = {"account_id": row["account_id"], "name": row["name"],
+                "currency": row["currency"],
+                "balance": to_str(quantize(abs(balance)))}
+        if balance >= 0:
+            assets.append(line)
+        else:
+            liabilities.append(line)
+    for debt in ws.get("debts", []) or []:
+        if not isinstance(debt, dict):
+            continue
+        liabilities.append({
+            "debt_id": debt.get("id", ""),
+            "name": debt.get("name", ""),
+            "currency": debt.get("currency", ""),
+            "balance": to_str(quantize(parse_amount(
+                debt.get("balance", "0"), name="debts.balance"))),
+        })
+    return assets, liabilities
+
+
+def _net_lines_records(records: Any, name: str) -> list:
+    if not isinstance(records, list):
+        raise ValidationError(f"{name} must be a list.")
+    lines = []
+    for pos, record in enumerate(records):
+        if not isinstance(record, dict):
+            raise ValidationError(f"{name}[{pos}] must be an object.")
+        label = record.get("label", record.get("name", "item_%d" % pos))
+        if not isinstance(label, str):
+            raise ValidationError(f"{name}[{pos}].label must be a string.")
+        amount = parse_amount(record.get("amount"), name=f"{name}[{pos}].amount")
+        code = record.get("currency")
+        if code is not None:
+            code = _check_currency(code, name=f"{name}[{pos}].currency")
+        lines.append({"label": label, "amount": to_str(quantize(amount)),
+                      "currency": code or ""})
+    return lines
+
+
+def net_worth(ws: dict | None, params: dict) -> dict:
+    """Net worth from a workspace (or plain asset/debt lists) + deltas.
+
+    Workspace mode derives assets from computed account balances
+    (non-negative) and liabilities from overdrawn accounts plus ledger
+    debts. Pure mode takes {assets, debts} record lists instead. Optional
+    ``snapshots`` ([{as_of, assets_total, debts_total, currency}]) extend
+    the per-currency delta series. A declared ``currency`` enforces one
+    code everywhere; otherwise each currency is reported separately and
+    the result currency is MULTI.
+    """
+    params = _is_mapping(params, name="params")
+    rounding = RoundingConfig.from_mapping(params.get("rounding"))
+    as_of = _parse_iso_day(params.get("as_of") or _today_iso(), name="as_of")
+    if ws is not None:
+        asset_lines, liability_lines = _net_lines_workspace(ws)
+        asset_items = [{"label": line["name"], "amount": line["balance"],
+                        "currency": line["currency"]} for line in asset_lines]
+        debt_items = [{"label": line["name"], "amount": line["balance"],
+                       "currency": line["currency"]} for line in liability_lines]
+    else:
+        if params.get("assets") is None and params.get("debts") is None:
+            raise ValidationError(
+                "Pass a workspace (workspace/workspace_dir) or asset/debt "
+                "lists.")
+        asset_items = [{"label": line["label"], "amount": line["amount"],
+                        **({"currency": line["currency"]} if line["currency"]
+                           else {})}
+                       for line in _net_lines_records(
+                           params.get("assets", []), "assets")]
+        debt_items = [{"label": line["label"], "amount": line["amount"],
+                       **({"currency": line["currency"]} if line["currency"]
+                          else {})}
+                      for line in _net_lines_records(
+                          params.get("debts", []), "debts")]
+        asset_lines = [{"name": item["label"], "balance": item["amount"],
+                        "currency": item.get("currency", "")}
+                       for item in asset_items]
+        liability_lines = [{"name": item["label"], "balance": item["amount"],
+                            "currency": item.get("currency", "")}
+                           for item in debt_items]
+    snapshots_in = params.get("snapshots", [])
+    if not isinstance(snapshots_in, list):
+        raise ValidationError("snapshots must be a list.")
+    snapshots = []
+    for pos, snap in enumerate(snapshots_in):
+        if not isinstance(snap, dict):
+            raise ValidationError(f"snapshots[{pos}] must be an object.")
+        day = _parse_iso_day(snap.get("as_of"), name=f"snapshots[{pos}].as_of")
+        code = _check_currency(snap.get("currency"),
+                               name=f"snapshots[{pos}].currency")
+        assets_total = parse_amount(snap.get("assets_total"),
+                                    name=f"snapshots[{pos}].assets_total")
+        debts_total = parse_amount(snap.get("debts_total"),
+                                   name=f"snapshots[{pos}].debts_total")
+        snapshots.append({
+            "as_of": day.isoformat(),
+            "assets_total": to_str(quantize(assets_total, rounding)),
+            "debts_total": to_str(quantize(debts_total, rounding)),
+            "net_worth": to_str(quantize(assets_total - debts_total, rounding)),
+            "currency": code,
+        })
+    declared = params.get("currency")
+    codes = {item.get("currency", "").upper() for item in asset_items + debt_items
+             if item.get("currency")}
+    codes |= {snap["currency"] for snap in snapshots}
+    if declared is not None:
+        currency = check_currency(
+            list(asset_items) + list(debt_items)
+            + [{"currency": code} for code in codes], declared)
+    elif len(codes) > 1:
+        currency = "MULTI"
+    elif codes:
+        currency = next(iter(codes))
+    else:
+        currency = "USD"
+    if currency == "MULTI":
+        for item in asset_items + debt_items:
+            if not item.get("currency"):
+                raise ValidationError(
+                    "Every asset/debt needs a currency code when more than "
+                    "one currency is present.")
+    assets: dict = {}
+    debts: dict = {}
+    for item in asset_items:
+        code = item.get("currency", "") or currency
+        assets[code] = assets.get(code, Decimal(0)) + Decimal(item["amount"])
+    for item in debt_items:
+        code = item.get("currency", "") or currency
+        debts[code] = debts.get(code, Decimal(0)) + Decimal(item["amount"])
+    money = lambda m: {code: to_str(quantize(total))
+                       for code, total in sorted(m.items())}
+    nets = {code: assets.get(code, Decimal(0)) - debts.get(code, Decimal(0))
+            for code in sorted(set(assets) | set(debts))}
+    points: dict = {}
+    for snap in snapshots:
+        points.setdefault(snap["currency"], []).append(
+            (snap["as_of"], Decimal(snap["net_worth"])))
+    for code, net in nets.items():
+        points.setdefault(code, []).append((as_of.isoformat(), net))
+    deltas = []
+    for code in sorted(points):
+        ordered = sorted(points[code])
+        for (from_day, from_net), (to_day, to_net) in zip(ordered, ordered[1:]):
+            change = to_net - from_net
+            if from_net == 0:
+                pct = None
+            else:
+                pct = to_str(quantize(change / from_net, rounding))
+            deltas.append({
+                "from": from_day, "to": to_day, "currency": code,
+                "change": to_str(quantize(change, rounding)),
+                "change_pct": pct,
+            })
+    return {
+        "as_of": as_of.isoformat(),
+        "assets": money(assets),
+        "liabilities": money(debts),
+        "net_worth": money(nets),
+        "asset_lines": asset_lines,
+        "liability_lines": liability_lines,
+        "snapshots": sorted(snapshots, key=lambda s: (s["as_of"], s["currency"])),
+        "deltas": deltas,
+        "currency": currency,
+        "assumptions": [
+            "Net worth is per currency; codes never convert or mix.",
+            "Workspace mode counts non-negative accounts as assets and "
+            "overdrawn accounts plus ledger debts as liabilities.",
+            "Deltas chain same-currency snapshots in date order; "
+            "change_pct is null when the earlier point is 0.",
+        ],
+    }
+
+
 def export_bundle(ws: dict) -> dict:
     """Export the whole workspace as one portable JSON-able bundle."""
     bundle = deepcopy(ws)
@@ -1594,7 +2178,46 @@ def execute(command: str, params: dict) -> tuple:
             result["persisted"] = True
             del result["workspace"]
         return ws["profile"]["home_currency"], result, assumptions
+    if command == "net_worth" and params.get("workspace") is None \
+            and params.get("workspace_dir") is None:
+        result = net_worth(None, params)
+        currency = result.pop("currency")
+        assumptions = result.pop("assumptions")
+        return currency, {
+            "summary": {"note": "net worth", **result},
+            "revision": 0, "persisted": False}, assumptions
     ws, file_mode, directory = _resolve_workspace(params)
+    if command == "net_worth":
+        result = net_worth(ws, params)
+        currency = result.pop("currency")
+        assumptions = result.pop("assumptions")
+        return _finish(
+            ws, file_mode, directory, params,
+            {"note": "net worth", **result}, assumptions, mutating=False)
+    if command == "recurring_detect":
+        result = recurring_detect(ws, params)
+        assumptions = result.pop("assumptions")
+        return _finish(
+            ws, file_mode, directory, params,
+            {"note": "recurring scan", **result}, assumptions, mutating=False)
+    if command == "review_cadence":
+        result = review_cadence(ws, params)
+        assumptions = result.pop("assumptions")
+        return _finish(
+            ws, file_mode, directory, params,
+            {"note": "review cadence", **result}, assumptions, mutating=False)
+    if command == "annual_rollup":
+        result = annual_rollup(ws, params)
+        assumptions = result.pop("assumptions")
+        return _finish(
+            ws, file_mode, directory, params,
+            {"note": "annual rollup", **result}, assumptions, mutating=False)
+    if command == "period_compare":
+        result = period_compare(ws, params)
+        assumptions = result.pop("assumptions")
+        return _finish(
+            ws, file_mode, directory, params,
+            {"note": "period comparison", **result}, assumptions, mutating=False)
     if command == "ledger_validate":
         problems = validate_workspace(ws)
         return ws["profile"]["home_currency"], {
@@ -1734,4 +2357,9 @@ LEDGER_COMMANDS = {
     "ledger_import": "Stage a CSV import for review (no commit).",
     "ledger_commit": "Commit approved import-review items.",
     "ledger_migrate": "Migrate a v0/bare bundle to schema v1.",
+    "recurring_detect": "Detect recurring charges/income in a workspace.",
+    "review_cadence": "Review rhythm from history, kindly worded.",
+    "annual_rollup": "Twelve monthly reports folded into one year.",
+    "net_worth": "Asset/debt snapshot plus per-currency deltas.",
+    "period_compare": "Month-over-month comparison with outlier flags.",
 }

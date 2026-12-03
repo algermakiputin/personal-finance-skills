@@ -39,8 +39,15 @@ COMMANDS = {
     "budget_allocation": ("Allocate pay by method.", lambda p: _wrap(budget.budget_allocation(p))),
     "safe_to_spend": ("Spendable remainder.", lambda p: _wrap(budget.safe_to_spend(p))),
     "savings_timeline": ("Months to reach a savings goal.", lambda p: _wrap(budget.savings_timeline(p))),
+    "budget_envelopes": ("Named envelopes with rollover rules.", lambda p: _wrap(budget.budget_envelopes(p))),
+    "affordability_true_cost": ("True cost vs safe-to-spend.", lambda p: _wrap(budget.affordability_true_cost(p))),
+    "health_bundle": ("Ratio bundle with plain-language bands.", lambda p: _wrap(budget.health_bundle(p))),
+    "household_split": ("Fair multi-member expense splits.", lambda p: _wrap(budget.household_split(p))),
+    "goals_allocate": ("Allocate one pool across goals.", lambda p: _wrap(budget.goals_allocate(p))),
+    "emergency_tiers": ("Tiered emergency targets + timelines.", lambda p: _wrap(budget.emergency_tiers(p))),
     "debt_simulate": ("Snowball/avalanche simulation.", lambda p: _wrap(debt.simulate(p))),
     "debt_compare": ("Compare snowball vs avalanche.", lambda p: _wrap(debt.compare_strategies(p))),
+    "reset_plan": ("30-day minimums-first stabilization.", lambda p: _wrap(debt.reset_plan(p))),
 }
 
 for _name, _desc in sorted(ledger.LEDGER_COMMANDS.items()):

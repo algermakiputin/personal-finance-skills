@@ -27,7 +27,7 @@ skill instructions (SKILL.md + references/)
 |---|---|---|
 | Conversation | Facts stated in chat (`mcp_conversation`) | Yes — validated, APR-missing flagged |
 | LocalFile | `my-finances/` workspace (`ledger.py`) | Yes — inline + file modes |
-| Spreadsheet | CSV/table snapshots (ledger import mapping) | Specified (no live Sheets API; file snapshots only) |
+| Spreadsheet | CSV/table snapshots (`spreadsheet_parse` / `spreadsheet_bundle`) | Yes — offline Sheets/Excel normalization |
 | HunterVaultMCP | Host-invoked MCP tools 0.1.0 (`mcp_normalize`) | Yes — parse + scope + freshness helpers |
 
 Adding a provider means: a normalizer into the common shape, a scope /
@@ -75,6 +75,38 @@ exact entry, then verification by re-reading):
   debt-payment, goal, edit, or delete tools — say so and use the
   portable ledger for those.
 
+## Live spreadsheets, host-mediated (no keys in repo)
+
+A "live" Google Sheet or Excel workbook never connects to these
+scripts directly. The host AI platform — the app the user is talking
+to — owns every live fetch, and the scripts only normalize text:
+
+1. The user shares the sheet with the host (paste CSV text, upload the
+   exported file, or use the host's own Sheets/OneDrive connector).
+2. The host hands plain CSV text to `spreadsheet_parse` (one export)
+   or `spreadsheet_bundle` (several, e.g. monthly exports), picking
+   the `google_sheets` / `excel` / `generic` mapping profile.
+3. The scripts sniff delimiter and header, map columns through the
+   profile's aliases, and return canonical rows plus per-row issues —
+   fully offline, exactly like the MCP text parsers.
+
+What this forbids, and why:
+
+- No Sheets/Graph REST calls, no OAuth flows, and no API keys, tokens,
+  or credentials anywhere in `packages/`, `skills/*/scripts/`, or
+  fixtures. The validator's network-import ban and secrets scan
+  enforce this mechanically.
+- No silent refresh: every export is point-in-time. Reports record
+  which export (name + exported date) the figures came from, and stale
+  exports get the same explicit treatment as stale MCP syncs.
+- No formula execution on either leg: emitted CSV guards risky cells
+  (`'=...`), and parsing unguards them back, so a round-trip through
+  Sheets can never plant a live formula.
+
+If the host offers no live access, the same commands work on a manual
+File → Download → paste flow. Either way the math downstream is
+identical.
+
 ## Freshness
 
 Connected figures reflect synced cloud data only: device-only rows are
@@ -82,7 +114,8 @@ invisible, months/days are UTC, lists truncate at 50, and no tool
 reports the last sync time. Reports must include whatever sync metadata
 the host supplies via `mcp_freshness` (unknown time = explicit
 unknown-freshness warning) and must never claim cloud rows equal the
-device state.
+device state. Spreadsheet exports are point-in-time snapshots with the
+same rule: name the export and its date, never imply liveness.
 
 ## Privacy and consent
 

@@ -12,7 +12,10 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SKILLS = ["personal-finance-manager", "debt-payoff-planner"]
+sys.path.insert(0, str(ROOT / "tooling" / "validation"))
+import validate as skill_validator
+
+SKILLS = skill_validator.discover_skills(ROOT)
 ALLOWED_FRONTMATTER = {
     "name", "description", "license", "compatibility", "metadata",
     "allowed-tools",
@@ -101,7 +104,9 @@ class SelfContainedTest(unittest.TestCase):
             self.assertTrue((base / "scripts").is_dir())
             self.assertTrue((base / "references").is_dir())
             self.assertTrue((base / "assets").is_dir())
-            for ref in self.REQUIRED_REFS[skill]:
+            expected = self.REQUIRED_REFS.get(
+                skill, skill_validator.DEFAULT_REQUIRED_REFS)
+            for ref in expected:
                 self.assertTrue(
                     (base / "references" / ref).is_file(), f"{skill}/{ref}")
             self.assertTrue(

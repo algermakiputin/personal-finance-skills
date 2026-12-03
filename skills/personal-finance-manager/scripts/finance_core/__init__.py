@@ -1,16 +1,22 @@
 """Deterministic personal-finance engine (standard library only)."""
 
 from .budget import (
+    affordability_true_cost,
     budget_allocation,
+    budget_envelopes,
     cash_flow,
     debt_to_income,
     emergency_coverage,
+    emergency_tiers,
+    goals_allocate,
+    health_bundle,
+    household_split,
     normalize_entries,
     safe_to_spend,
     savings_rate,
     savings_timeline,
 )
-from .debt import compare_strategies, monthly_interest, simulate
+from .debt import compare_strategies, monthly_interest, reset_plan, simulate
 from .ledger import (
     ConfirmationRequiredError,
     CorruptWorkspaceError,
@@ -23,11 +29,16 @@ from .ledger import (
     validate_workspace,
 )
 from .providers import (
+    emit_spreadsheet_csv,
     execute_provider,
     freshness_notes,
     normalize_conversation_records,
     normalize_mcp_tool,
+    normalize_spreadsheet_bundle,
+    normalize_spreadsheet_table,
     scope_gate,
+    sniff_delimiter,
+    spreadsheet_profiles,
 )
 from .money import (
     CurrencyMismatchError,
@@ -38,13 +49,20 @@ from .money import (
 )
 
 __all__ = [
+    "affordability_true_cost",
     "budget_allocation",
+    "budget_envelopes",
     "cash_flow",
     "compare_strategies",
     "debt_to_income",
     "emergency_coverage",
+    "emergency_tiers",
+    "goals_allocate",
+    "health_bundle",
+    "household_split",
     "monthly_interest",
     "normalize_entries",
+    "reset_plan",
     "safe_to_spend",
     "savings_rate",
     "savings_timeline",
@@ -57,6 +75,11 @@ __all__ = [
     "freshness_notes",
     "normalize_conversation_records",
     "normalize_mcp_tool",
+    "normalize_spreadsheet_bundle",
+    "normalize_spreadsheet_table",
+    "emit_spreadsheet_csv",
+    "sniff_delimiter",
+    "spreadsheet_profiles",
     "scope_gate",
     "CurrencyMismatchError",
     "FinanceError",
@@ -70,4 +93,4 @@ __all__ = [
     "UnsupportedSchemaError",
 ]
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"

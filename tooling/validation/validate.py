@@ -40,21 +40,31 @@ ALLOWED_FRONTMATTER = {
 }
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+([-.+][0-9A-Za-z.-]+)?$")
-REQUIRED_REFS = {
+# Every skill ships these three references; per-skill extras add the
+# walkthroughs and guides that make each skill complete.
+DEFAULT_REQUIRED_REFS = [
+    "safety.md", "methodology.md", "fallback-formulas.md",
+]
+EXTRA_REQUIRED_REFS = {
     "personal-finance-manager": [
-        "safety.md", "methodology.md", "fallback-formulas.md",
         "budget-walkthrough.md", "frequencies.md",
     ],
     "debt-payoff-planner": [
-        "safety.md", "methodology.md", "fallback-formulas.md",
         "debt-walkthrough.md", "strategy-guide.md",
     ],
+}
+REQUIRED_REFS = {
+    skill: list(DEFAULT_REQUIRED_REFS) + extras
+    for skill, extras in EXTRA_REQUIRED_REFS.items()
 }
 SKILL_WRAPPERS = {
     "personal-finance-manager": "budget.py",
     "debt-payoff-planner": "debt.py",
 }
-ENGINE_MODULES = ("__init__.py", "__main__.py", "budget.py", "debt.py", "money.py")
+# Must match tooling/build/vendor.py ENGINE_MODULES exactly (order too);
+# tests/test_tooling.py asserts the equality so the two never drift apart.
+ENGINE_MODULES = ("__init__.py", "__main__.py", "budget.py", "debt.py",
+                  "money.py", "ledger.py", "providers.py")
 NETWORK_MODULES = {
     "socket", "urllib", "urllib.request", "urllib.parse", "http",
     "http.client", "http.server", "requests", "httpx", "aiohttp",
@@ -192,7 +202,7 @@ def check_structure(skill, root, report):
     for sub in ("scripts", "references", "assets"):
         if not (base / sub).is_dir():
             report.error("structure", base / sub, "missing %s/ directory" % sub)
-    for ref in REQUIRED_REFS.get(skill, []):
+    for ref in REQUIRED_REFS.get(skill, DEFAULT_REQUIRED_REFS):
         if not (base / "references" / ref).is_file():
             report.error("structure", base / "references" / ref,
                          "missing required reference")

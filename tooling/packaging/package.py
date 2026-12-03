@@ -5,16 +5,14 @@ Usage:
     python3 tooling/packaging/package.py [--root DIR] [--dist DIR] [--version V]
 
 Outputs in dist/:
-  personal-finance-manager.zip   Native skill (single top-level folder).
-  debt-payoff-planner.zip        Native skill (single top-level folder).
-  personal-finance-skills.zip    Both native skills side by side (local /
+  <skill>.zip                  One native skill ZIP per SKILLS entry
+                                 (single top-level folder).
+  personal-finance-skills.zip    All native skills side by side (local /
                                  skills-CLI install; NOT for single-skill
                                  upload surfaces).
-  chatgpt-personal-finance-kit.zip  Prompt kit (manual copy-paste, NOT a
-                                 native skill): prompts + budget/savings/
-                                 review templates + worked examples.
-  chatgpt-debt-payoff-kit.zip    Prompt kit (NOT a native skill): prompts +
-                                 debt templates + debt examples.
+  chatgpt-*-kit.zip              One prompt kit per KITS entry (manual
+                                 copy-paste, NOT a native skill): prompts +
+                                 templates + worked examples.
   financial-templates.zip        All templates/ with field docs.
   manifest.json                  Website-ready manifest (skills, kits,
                                  checksums, install summary).
@@ -52,19 +50,42 @@ SKILLS = ("personal-finance-manager", "debt-payoff-planner")
 DEFAULT_EPOCH = int(datetime.datetime(
     2026, 12, 3, tzinfo=datetime.timezone.utc).timestamp())
 
-BUDGET_KIT_EXAMPLES = (
-    "01-salaried-budget.md", "02-freelancer-irregular.md",
-    "03-student-parttime.md", "04-household-zero-based.md",
-    "07-negative-cash-flow.md", "08-emergency-fund.md",
-    "09-affordability-check.md", "10-recovery-plan.md",
-    "12-non-usd-currencies.md",
+# Single spec for every prompt kit: kit builders and the manifest read
+# only this tuple. Each entry: directory/zip stem, README title,
+# template dirs, example conversations, and the manifest description.
+KITS = (
+    {
+        "name": "chatgpt-personal-finance-kit",
+        "title": "ChatGPT Personal Finance Kit (prompt kit, not a skill)",
+        "templates": ("budget", "savings", "financial-review"),
+        "examples": (
+            "01-salaried-budget.md", "02-freelancer-irregular.md",
+            "03-student-parttime.md", "04-household-zero-based.md",
+            "07-negative-cash-flow.md", "08-emergency-fund.md",
+            "09-affordability-check.md", "10-recovery-plan.md",
+            "12-non-usd-currencies.md",
+        ),
+        "description": "Manual prompt kit: budgeting, cash flow, savings, "
+                       "reviews. Copy-paste / Custom GPT. NOT a native skill.",
+    },
+    {
+        "name": "chatgpt-debt-payoff-kit",
+        "title": "ChatGPT Debt Payoff Kit (prompt kit, not a skill)",
+        "templates": ("debt",),
+        "examples": (
+            "05-multi-card-payoff.md", "06-snowball-vs-avalanche.md",
+            "11-rpg-mode.md", "12-non-usd-currencies.md",
+        ),
+        "description": "Manual prompt kit: snowball/avalanche payoff "
+                       "planning. Copy-paste / Custom GPT. NOT a native skill.",
+    },
 )
-DEBT_KIT_EXAMPLES = (
-    "05-multi-card-payoff.md", "06-snowball-vs-avalanche.md",
-    "11-rpg-mode.md", "12-non-usd-currencies.md",
-)
-BUDGET_KIT_TEMPLATES = ("budget", "savings", "financial-review")
-DEBT_KIT_TEMPLATES = ("debt",)
+
+# Back-compatible views into KITS (same objects, no second source).
+BUDGET_KIT_EXAMPLES = KITS[0]["examples"]
+DEBT_KIT_EXAMPLES = KITS[1]["examples"]
+BUDGET_KIT_TEMPLATES = KITS[0]["templates"]
+DEBT_KIT_TEMPLATES = KITS[1]["templates"]
 
 KIT_README = """\
 {title}
@@ -76,8 +97,8 @@ GPT instructions, Projects, or any chat surface.
 
 WHAT THIS IS NOT: it contains no SKILL.md and no executable skill
 package. Do not upload this ZIP to a Skills screen; those screens need
-the native skill ZIPs (personal-finance-manager.zip,
-debt-payoff-planner.zip), each with a single top-level folder.
+the native skill ZIPs (one per skill, each with a single top-level
+folder).
 
 HOW TO USE:
   1. Read install.md for the four setup options.
@@ -97,7 +118,7 @@ Source: {repo} | License: MIT | Version: {version}
 TEMPLATES_README = """\
 Financial Templates v{version} (MIT, {repo})
 
-Eight CSV templates with fictional sample rows plus one .md field guide
+Twelve CSV templates with fictional sample rows plus one .md field guide
 per CSV. Cells are formula-injection safe (no leading = + - @). Keep the
 raw CSV for app imports; use the .md guides for meaning and formulas.
 
@@ -105,6 +126,10 @@ raw CSV for app imports; use the .md guides for meaning and formulas.
   debt/debt-inventory, debt/payoff-schedule
   savings/savings-goal, savings/emergency-fund
   financial-review/bill-calendar, financial-review/financial-review
+  budget-planner/envelope-budget
+  expense-analyzer/spending-review
+  savings-planner/goal-funding
+  safe-to-spend/spend-check
 
 All figures are examples. Replace them with your own numbers.
 """
@@ -224,18 +249,12 @@ def _kit_entries(root, kit_name, title, template_dirs, examples, version, repo):
 
 def build_kit_zips(root, dist, version, repo, epoch):
     kits = []
-    kits.append(write_zip(
-        dist / "chatgpt-personal-finance-kit.zip",
-        _kit_entries(root, "chatgpt-personal-finance-kit",
-                     "ChatGPT Personal Finance Kit (prompt kit, not a skill)",
-                     BUDGET_KIT_TEMPLATES, BUDGET_KIT_EXAMPLES, version, repo),
-        epoch))
-    kits.append(write_zip(
-        dist / "chatgpt-debt-payoff-kit.zip",
-        _kit_entries(root, "chatgpt-debt-payoff-kit",
-                     "ChatGPT Debt Payoff Kit (prompt kit, not a skill)",
-                     DEBT_KIT_TEMPLATES, DEBT_KIT_EXAMPLES, version, repo),
-        epoch))
+    for kit in KITS:
+        kits.append(write_zip(
+            dist / ("%s.zip" % kit["name"]),
+            _kit_entries(root, kit["name"], kit["title"],
+                         kit["templates"], kit["examples"], version, repo),
+            epoch))
     for kit in kits:  # kits must never look like uploadable skills
         with zipfile.ZipFile(kit) as handle:
             assert not any(n.endswith("SKILL.md") for n in handle.namelist()), kit.name
@@ -279,16 +298,11 @@ def build_manifest(root, dist, zips, version, repo, epoch):
             "license": "MIT",
         })
     kits = []
-    for name, desc in (
-            ("chatgpt-personal-finance-kit",
-             "Manual prompt kit: budgeting, cash flow, savings, reviews. "
-             "Copy-paste / Custom GPT. NOT a native skill."),
-            ("chatgpt-debt-payoff-kit",
-             "Manual prompt kit: snowball/avalanche payoff planning. "
-             "Copy-paste / Custom GPT. NOT a native skill.")):
-        info = files["%s.zip" % name]
+    for kit in KITS:
+        info = files["%s.zip" % kit["name"]]
         kits.append({
-            "name": name, "description": desc, "zip": "%s.zip" % name,
+            "name": kit["name"], "description": kit["description"],
+            "zip": "%s.zip" % kit["name"],
             "sha256": info["sha256"], "size_bytes": info["size_bytes"],
             "type": "prompt_kit", "surfaces": ["chatgpt", "custom_gpt", "any_chat"],
         })
@@ -319,8 +333,8 @@ def build_manifest(root, dist, zips, version, repo, epoch):
             "skills_cli": "npx skills add <repo-url> --skill <name>",
         },
         "website": {
-            "routes": ["/skills", "/skills/personal-finance-manager",
-                       "/skills/debt-payoff-planner"],
+            "routes": ["/skills"] + ["/skills/%s" % skill
+                                     for skill in SKILLS],
             "manifest_url": "https://huntervault.app/skills/manifest.json",
             "download_base": "https://github.com/algermakiputin/"
                              "personal-finance-skills/releases/latest/download/",
@@ -359,7 +373,7 @@ def check_limits(dist, zips):
             failures.append("%s: %d files (>=500)" % (path.name, len(names)))
         if path.stat().st_size > 50 * 1024 * 1024:
             failures.append("%s: zipped over 50MB" % path.name)
-        if path.name in ("personal-finance-manager.zip", "debt-payoff-planner.zip"):
+        if path.name in ["%s.zip" % skill for skill in SKILLS]:
             if uncompressed >= 30 * 1024 * 1024:
                 failures.append("%s: uncompressed over 30MB" % path.name)
     return failures
@@ -392,7 +406,8 @@ def main(argv=None):
         for failure in failures:
             print("LIMIT FAIL: %s" % failure)
         return 1
-    print("PASS: 6 zips + manifest.json + SHA256SUMS in %s" % dist)
+    print("PASS: %d zips + manifest.json + SHA256SUMS in %s"
+          % (len(zips), dist))
     return 0
 
 
