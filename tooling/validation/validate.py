@@ -94,6 +94,9 @@ EXTRA_REQUIRED_REFS = {
     "net-worth-tracker": [
         "networth-walkthrough.md", "ledger-guide.md", "connected-mode.md",
     ],
+    "personal-finance-router": [
+        "routing-table.md",
+    ],
 }
 REQUIRED_REFS = {
     skill: list(DEFAULT_REQUIRED_REFS) + extras
@@ -116,6 +119,7 @@ SKILL_WRAPPERS = {
     "emergency-fund-planner": "emergency.py",
     "purchase-affordability": "purchase.py",
     "net-worth-tracker": "networth.py",
+    "personal-finance-router": "route.py",
 }
 # Must match tooling/build/vendor.py ENGINE_MODULES exactly (order too);
 # tests/test_tooling.py asserts the equality so the two never drift apart.

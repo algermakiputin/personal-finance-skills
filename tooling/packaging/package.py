@@ -54,7 +54,7 @@ SKILLS = ("personal-finance-manager", "debt-payoff-planner",
           "gaming-hobby-finance",
           "financial-reset", "financial-year-review",
           "emergency-fund-planner", "purchase-affordability",
-          "net-worth-tracker")
+          "net-worth-tracker", "personal-finance-router")
 DEFAULT_EPOCH = int(datetime.datetime(
     2026, 12, 3, tzinfo=datetime.timezone.utc).timestamp())
 

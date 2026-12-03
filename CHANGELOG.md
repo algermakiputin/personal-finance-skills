@@ -5,6 +5,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Skill `personal-finance-router` 1.3.0: single front door that
+  classifies any money question across the 16 specialists via
+  deterministic keyword routing (`scripts/route.py`), with condensed
+  per-skill playbooks, a routing-table reference, and a user
+  cheat sheet. Upload one skill to cover budgeting, debt, spending,
+  saving, and planning.
+
 ## [1.2.0] - 2026-12-03
 
 Fourteen focused skills on the v0.3.0 engine (48 commands): the catalog

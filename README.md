@@ -16,6 +16,7 @@ Built by [Hunter Vault](https://huntervault.app). MIT licensed.
 
 | Skill | What it does |
 | ----- | ------------ |
+| [personal-finance-router](skills/personal-finance-router/SKILL.md) | Single front door: classifies any money question and routes it to the right specialist of the 16 skills |
 | [personal-finance-manager](skills/personal-finance-manager/SKILL.md) | Monthly budgets, income/expense normalization, cash flow, savings rate, DTI, emergency-fund coverage, budget allocation, safe-to-spend, savings timelines |
 | [debt-payoff-planner](skills/debt-payoff-planner/SKILL.md) | Snowball vs avalanche simulation, monthly interest accrual, payoff schedules, strategy comparison, debt-free date |
 | [budget-planner](skills/budget-planner/SKILL.md) | Named envelopes with rollover rules, 50/30/20, zero-based, pay-yourself-first, household bill splits |
@@ -34,6 +35,10 @@ Built by [Hunter Vault](https://huntervault.app). MIT licensed.
 | [net-worth-tracker](skills/net-worth-tracker/SKILL.md) | Dated snapshots, per-currency deltas, drift flags |
 
 ### Which skill?
+
+Not sure? Install [personal-finance-router](skills/personal-finance-router/SKILL.md):
+one upload that classifies any money question and guides you from the
+right playbook. Or pick directly:
 
 - **"Can I afford this?"** — [safe-to-spend](skills/safe-to-spend/SKILL.md)
   for the guilt-free remainder right now,
@@ -68,7 +73,7 @@ Built by [Hunter Vault](https://huntervault.app). MIT licensed.
   [financial-habit-coach](skills/financial-habit-coach/SKILL.md) for
   the review routine.
 
-All sixteen skills bundle the same `finance_core` engine (vendored, standard
+All seventeen skills bundle the same `finance_core` engine (vendored, standard
 library only, `Decimal` arithmetic) and work wherever Agent Skills run:
 Claude Code, Codex, Cursor, Copilot, claude.ai, ChatGPT, and both
 Skills APIs. Per-platform steps live in [docs/installation/](docs/installation/README.md).
@@ -114,6 +119,7 @@ npx skills add <this-repo-url> --skill financial-year-review
 npx skills add <this-repo-url> --skill emergency-fund-planner
 npx skills add <this-repo-url> --skill purchase-affordability
 npx skills add <this-repo-url> --skill net-worth-tracker
+npx skills add <this-repo-url> --skill personal-finance-router
 ```
 
 Or download the verified ZIPs from the
