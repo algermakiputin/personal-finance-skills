@@ -1,0 +1,5 @@
+member_name,member_income,expense_label,expense_amount,method
+Ana,4000.00,Rent,1500.00,proportional
+Ben,2000.00,Rent,1500.00,proportional
+Ana,4000.00,Internet,60.00,equal
+Ben,2000.00,Internet,60.00,equal

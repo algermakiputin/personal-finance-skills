@@ -48,7 +48,10 @@ from pathlib import Path
 
 SKILLS = ("personal-finance-manager", "debt-payoff-planner",
           "budget-planner", "expense-analyzer",
-          "savings-planner", "safe-to-spend")
+          "savings-planner", "safe-to-spend",
+          "household-finance", "financial-health-check",
+          "subscription-auditor", "financial-habit-coach",
+          "gaming-hobby-finance")
 DEFAULT_EPOCH = int(datetime.datetime(
     2026, 12, 3, tzinfo=datetime.timezone.utc).timestamp())
 
@@ -121,6 +124,56 @@ KITS = (
         ),
         "description": "Manual prompt kit: safe-to-spend and true-cost "
                        "checks. Copy-paste / Custom GPT. NOT a native skill.",
+    },
+    {
+        "name": "chatgpt-household-finance-kit",
+        "title": "ChatGPT Household Finance Kit (prompt kit, not a skill)",
+        "templates": ("household-finance",),
+        "examples": (
+            "23-household-budget.md", "24-roommate-split.md",
+        ),
+        "description": "Manual prompt kit: household and roommate "
+                       "splits. Copy-paste / Custom GPT. NOT a native skill.",
+    },
+    {
+        "name": "chatgpt-financial-health-check-kit",
+        "title": "ChatGPT Financial Health Check Kit (prompt kit, not a skill)",
+        "templates": ("financial-health-check",),
+        "examples": (
+            "25-first-checkup.md", "26-net-worth-review.md",
+        ),
+        "description": "Manual prompt kit: ratio checkups and net "
+                       "worth. Copy-paste / Custom GPT. NOT a native skill.",
+    },
+    {
+        "name": "chatgpt-subscription-auditor-kit",
+        "title": "ChatGPT Subscription Auditor Kit (prompt kit, not a skill)",
+        "templates": ("subscription-auditor",),
+        "examples": (
+            "27-subscription-purge.md", "28-renewal-calendar.md",
+        ),
+        "description": "Manual prompt kit: subscription audits and "
+                       "renewals. Copy-paste / Custom GPT. NOT a native skill.",
+    },
+    {
+        "name": "chatgpt-financial-habit-coach-kit",
+        "title": "ChatGPT Financial Habit Coach Kit (prompt kit, not a skill)",
+        "templates": ("financial-habit-coach",),
+        "examples": (
+            "29-first-review.md", "30-streak-recovery.md",
+        ),
+        "description": "Manual prompt kit: review habits and month "
+                       "compares. Copy-paste / Custom GPT. NOT a native skill.",
+    },
+    {
+        "name": "chatgpt-gaming-hobby-finance-kit",
+        "title": "ChatGPT Gaming Hobby Finance Kit (prompt kit, not a skill)",
+        "templates": ("gaming-hobby-finance",),
+        "examples": (
+            "31-game-night-budget.md", "32-big-purchase-check.md",
+        ),
+        "description": "Manual prompt kit: hobby budgets and save-up "
+                       "plans. Copy-paste / Custom GPT. NOT a native skill.",
     },
 )
 

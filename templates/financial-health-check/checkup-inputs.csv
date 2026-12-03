@@ -1,0 +1,6 @@
+field,label,amount
+income,pay,5000.00
+savings,monthly savings,800.00
+debt_payments,card,300.00
+emergency_savings,buffer,6000.00
+essential_expenses,essentials,2500.00
