@@ -1,0 +1,6 @@
+kind,label,amount,frequency,currency
+income,pay,3200.00,monthly,USD
+committed,rent and bills,1900.00,monthly,USD
+savings,payday transfer,400.00,monthly,USD
+bill,insurance,180.00,monthly,USD
+bill,phone,45.00,monthly,USD

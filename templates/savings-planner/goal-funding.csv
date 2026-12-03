@@ -1,0 +1,4 @@
+label,target,current,priority,minimum,currency
+Emergency,3000.00,2000.00,1,200.00,USD
+Trip,1500.00,500.00,2,100.00,USD
+Bike,600.00,0.00,,,USD

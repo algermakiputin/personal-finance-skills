@@ -1,0 +1,7 @@
+label,planned,spent,rollover,cap,currency
+Groceries,500.00,320.00,carry,,USD
+Dining,200.00,215.00,reset,,USD
+Transport,180.00,150.00,cap,40.00,USD
+Utilities,160.00,160.00,reset,,USD
+Fun,150.00,90.00,reset,,USD
+Buffer,100.00,0.00,cap,100.00,USD

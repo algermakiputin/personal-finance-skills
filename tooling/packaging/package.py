@@ -46,7 +46,9 @@ import sys
 import zipfile
 from pathlib import Path
 
-SKILLS = ("personal-finance-manager", "debt-payoff-planner")
+SKILLS = ("personal-finance-manager", "debt-payoff-planner",
+          "budget-planner", "expense-analyzer",
+          "savings-planner", "safe-to-spend")
 DEFAULT_EPOCH = int(datetime.datetime(
     2026, 12, 3, tzinfo=datetime.timezone.utc).timestamp())
 
@@ -78,6 +80,47 @@ KITS = (
         ),
         "description": "Manual prompt kit: snowball/avalanche payoff "
                        "planning. Copy-paste / Custom GPT. NOT a native skill.",
+    },
+    {
+        "name": "chatgpt-budget-planner-kit",
+        "title": "ChatGPT Budget Planner Kit (prompt kit, not a skill)",
+        "templates": ("budget-planner",),
+        "examples": (
+            "15-envelope-budget.md", "16-household-split.md",
+        ),
+        "description": "Manual prompt kit: envelopes and household "
+                       "splits. Copy-paste / Custom GPT. NOT a native skill.",
+    },
+    {
+        "name": "chatgpt-expense-analyzer-kit",
+        "title": "ChatGPT Expense Analyzer Kit (prompt kit, not a skill)",
+        "templates": ("expense-analyzer",),
+        "examples": (
+            "17-spending-review.md", "18-subscription-scan.md",
+        ),
+        "description": "Manual prompt kit: spending reviews and "
+                       "recurring scans. Copy-paste / Custom GPT. "
+                       "NOT a native skill.",
+    },
+    {
+        "name": "chatgpt-savings-planner-kit",
+        "title": "ChatGPT Savings Planner Kit (prompt kit, not a skill)",
+        "templates": ("savings-planner",),
+        "examples": (
+            "19-goal-funding.md", "20-emergency-tiers.md",
+        ),
+        "description": "Manual prompt kit: goal funding and emergency "
+                       "tiers. Copy-paste / Custom GPT. NOT a native skill.",
+    },
+    {
+        "name": "chatgpt-safe-to-spend-kit",
+        "title": "ChatGPT Safe To Spend Kit (prompt kit, not a skill)",
+        "templates": ("safe-to-spend",),
+        "examples": (
+            "21-payday-spend.md", "22-true-cost.md",
+        ),
+        "description": "Manual prompt kit: safe-to-spend and true-cost "
+                       "checks. Copy-paste / Custom GPT. NOT a native skill.",
     },
 )
 
