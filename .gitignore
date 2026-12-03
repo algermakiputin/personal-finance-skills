@@ -12,3 +12,6 @@ __pycache__/
 
 # macOS
 .DS_Store
+
+# Generated images (working files; shipped art lives in skills/*/assets/)
+generated_images/
