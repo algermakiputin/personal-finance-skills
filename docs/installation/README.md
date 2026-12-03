@@ -1,9 +1,10 @@
 # Installation Guides
 
-Per-platform install instructions for `personal-finance-manager` and
-`debt-payoff-planner`. Every claim carries source + verification date
-(2026-12-02, from prior research evidence). Items that could not be
-verified are marked **UNVERIFIED**.
+Per-platform install instructions for every skill in the
+[catalog](../../README.md#the-skills) (16 skills; substitute
+`<skill-name>` in each guide). Every claim carries source +
+verification date (2026-12-02, from prior research evidence). Items
+that could not be verified are marked **UNVERIFIED**.
 
 | Guide | Platform |
 | ----- | -------- |
@@ -19,7 +20,7 @@ verified are marked **UNVERIFIED**.
 
 General notes:
 
-- Both skills are stdlib-only Python 3.9+ with no network calls, so they
+- All skills are stdlib-only Python 3.9+ with no network calls, so they
   run in sandboxed and offline execution environments.
 - `SKILL.md` frontmatter uses only the 6 spec fields (`name`,
   `description`, `license`, `compatibility`, `metadata`,

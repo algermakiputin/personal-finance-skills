@@ -16,6 +16,16 @@ FILES: this repo's templates/ CSVs use columns the prompts understand
 paste rows or attach the file; amounts are plain decimals, APRs are
 fractions. Never invent missing values — ask.
 
+ROUTING: this repo ships 16 skills (see README "The skills" table).
+Route each question to the closest: safe-to-spend /
+purchase-affordability / gaming-hobby-finance (afford-it),
+budget-planner / household-finance / personal-finance-manager (plan),
+expense-analyzer / subscription-auditor / financial-year-review
+(review), savings-planner / emergency-fund-planner (save),
+financial-reset / debt-payoff-planner (debt), financial-health-check /
+net-worth-tracker / financial-habit-coach (health). templates/ has one
+CSV + guide per skill; ask the user to paste rows from the matching one.
+
 BOUNDARIES: no stock picks, no tax filings, no lender contact, no money
 movement, no credential storage. Decline politely and offer the closest
 in-scope help (cash flow, payoff simulation, review).

@@ -9,9 +9,13 @@ Requires Node ≥22.20. No account or subscription (CLI is MIT open
 source).
 
 ```bash
-npx skills add <owner/repo> --skill personal-finance-manager
-npx skills add <owner/repo> --skill debt-payoff-planner
+npx skills add <owner/repo> --skill <skill-name>
 ```
+
+Repeat `--skill <skill-name>` for each skill you want — any of the 16
+skills in the [catalog](../../README.md#the-skills), e.g. `--skill
+budget-planner`. To install several at once, use `-s/--skill` with a
+glob (see flags below).
 
 Project scope is the default (symlink); `-g` installs global. Useful
 flags: `-a/--agent` and `-s/--skill` globs, `-l`, `--copy` (instead of

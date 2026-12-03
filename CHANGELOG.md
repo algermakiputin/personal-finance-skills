@@ -3,6 +3,61 @@
 All notable changes to this project will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+## [1.2.0] - 2026-12-03
+
+Fourteen focused skills on the v0.3.0 engine (48 commands): the catalog
+grows from 2 to 16 skills. P0 skills (`personal-finance-manager`,
+`debt-payoff-planner`) unchanged apart from the vendored engine sync.
+
+### Added
+
+- Skills `budget-planner` (envelopes + household splits),
+  `expense-analyzer` (period compare, recurring detection, annual
+  rollup, net worth, offline spreadsheet parsing),
+  `savings-planner` (goal allocation, emergency tiers), and
+  `safe-to-spend` (bill-aware remainder, true-cost verdicts), each at
+  version 1.2.0 with a hardened JSON CLI wrapper, an unchanged
+  `ledger.py` copy, vendored `finance_core`, safety/methodology/
+  fallback references, a worked walkthrough, ledger + connected-mode
+  guides, and starter assets.
+- Skills `household-finance` (equal/proportional/shares/custom
+  splits, joint budgets), `financial-health-check` (ratio bands +
+  net-worth snapshots), `subscription-auditor` (recurring detection,
+  annualized costs, renewal calendars), `financial-habit-coach`
+  (review rhythm, streaks-from-history, tiny next actions), and
+  `gaming-hobby-finance` (fun-money envelopes, true-cost checks,
+  save-up timelines), each at version 1.2.0 with the same packaging.
+- Skills `financial-reset` (30-day minimums-first triage),
+  `financial-year-review` (annual rollups, drift checks),
+  `emergency-fund-planner` (1/3/6-month tiers), `purchase-affordability`
+  (true-cost verdicts, save-up plans), and `net-worth-tracker` (dated
+  snapshots, per-currency deltas), each at version 1.2.0 with the same
+  packaging.
+- Engine v0.3.0: `budget_envelopes`, `affordability_true_cost`,
+  `health_bundle`, `household_split`, `goals_allocate`,
+  `emergency_tiers`, `reset_plan`, `recurring_detect`,
+  `review_cadence`, `annual_rollup`, `net_worth`, `period_compare`,
+  `spreadsheet_parse`, `spreadsheet_bundle`, plus optional
+  `upcoming_bills` on `safe_to_spend` (back-compatible). 48 commands.
+- 14 CSV templates + field guides (one per new skill), 28
+  engine-verified example conversations (15–42, synthetic data), 14
+  per-skill evaluation scenarios (activation incl. negative case, one
+  trap, no-exec fallback each), and an `activation-matrix.md` routing
+  all 16 skills (positive/negative/overlap cases).
+- 16-skill README table + "which skill?" router, generalized
+  `<skill-name>` install patterns in `docs/installation/`, 16-skill
+  catalog sections in the ChatGPT/Claude prompt kits.
+- Validator `EXTRA_REQUIRED_REFS` + `SKILL_WRAPPERS` entries and
+  packager `SKILLS` + one prompt kit per skill (16 kits) for all new
+  skills; new website routes; generalized size limits.
+- 136 new tests (280 total): `test_wave_c1.py` (82, engine + CLI)
+  plus one engine-modules sync test, `test_wave_c2.py` (16),
+  `test_wave_c3.py` (18), `test_wave_c4.py` (19) —
+  frontmatter/disambiguation, content presence, wrapper CLI
+  end-to-end, cross-command rejection.
+
 ## [1.1.0] - 2026-12-03
 
 Persistence and connected-data release: the skills now support ongoing,
@@ -103,5 +158,6 @@ verified packaging, and full docs.
   telemetry, no dynamic exec, no shell-from-data; stdin/stdout caps;
   CSV formula-injection neutralization; secret-pattern gate in CI.
 
+[1.2.0]: https://github.com/algermakiputin/personal-finance-skills/releases/tag/v1.2.0
 [1.1.0]: https://github.com/algermakiputin/personal-finance-skills/releases/tag/v1.1.0
 [1.0.0]: https://github.com/algermakiputin/personal-finance-skills/releases/tag/v1.0.0

@@ -12,9 +12,11 @@ Source: code.claude.com/docs/en/skills, verified 2026-12-02.
 
 ## Install
 
+Repeat for each skill you want (replace `<skill-name>` with any of the
+16 skills in the [catalog](../../README.md#the-skills)):
+
 ```bash
-cp -r skills/personal-finance-manager ~/.claude/skills/
-cp -r skills/debt-payoff-planner ~/.claude/skills/
+cp -r skills/<skill-name> ~/.claude/skills/
 ```
 
 For project scope, copy into `.claude/skills/` and commit — Cowork and
@@ -23,6 +25,6 @@ skills (or claude.ai-synced skills) are required there.
 
 ## Invoke
 
-`/personal-finance-manager`, `/debt-payoff-planner`, or automatic
-activation on budgeting/debt questions. Full machine access: scripts run
+`/<skill-name>` (e.g. `/budget-planner`), or automatic
+activation on matching money questions. Full machine access: scripts run
 with user privileges — review before install. Requires Python 3.9+.

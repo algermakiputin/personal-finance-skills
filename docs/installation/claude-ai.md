@@ -5,8 +5,10 @@ verified 2026-12-02.
 
 ## Install (ZIP upload)
 
-1. Zip each skill with the skill folder as root:
-   `cd skills && zip -r personal-finance-manager.zip personal-finance-manager/`
+1. Zip each skill you want with the skill folder as root
+   (replace `<skill-name>` with any of the 16 skills in the
+   [catalog](../../README.md#the-skills)):
+   `cd skills && zip -r <skill-name>.zip <skill-name>/`
 2. Customize → Skills → Add/Create skill → Upload a skill.
 3. Enable code execution: Settings → Capabilities → "Create and edit
    files" (individual plans). Team/Enterprise: the org owner must enable
