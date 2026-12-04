@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Personal Finance Router CLI: deterministic routing across 16 skills.
+"""Personal Finance Guide CLI: deterministic routing across 16 skills.
 
 Classifies a money question and returns the target specialist skill with
 a confidence level. Self-contained: standard library only, no network
@@ -73,7 +73,7 @@ ROUTES = (
      "Past-month spending reviews with spikes and compare.",
      ("spending review", "where did my money go", "spike", "spikes",
       "compare", "comparison", "transactions", "categorize",
-      "breakdown", "review", "reviews")),
+      "breakdown", "review", "reviews", "spent")),
     ("financial-year-review",
      "Annual rollups with best/worst months and drift.",
      ("year in review", "annual review", "annual", "last year",
@@ -100,10 +100,13 @@ ROUTES = (
      ("hobby", "hobbies", "gaming", "video game", "video games",
       "game", "games", "fun money")),
     ("personal-finance-manager",
-     "Generalist: monthly budgets, cash flow, ratios.",
+     "Generalist: monthly budgets, cash flow, ratios, record-keeping.",
      ("budget", "budgets", "budgeting", "cash flow", "cashflow",
       "savings rate", "dti", "income", "expenses", "expense",
-      "monthly", "allocation")),
+      "monthly", "allocation",
+      "log", "logged", "record", "recorded", "track", "tracking",
+      "add", "spent", "paid", "paid with", "spending",
+      "my spending", "my expenses", "receipt", "receipts")),
 )
 
 COMMANDS = {

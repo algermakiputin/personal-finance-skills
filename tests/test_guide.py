@@ -1,4 +1,4 @@
-"""Router skill tests: deterministic classification across 16 skills.
+"""Guide skill tests: deterministic classification across 16 skills.
 
 Run: python3 -m unittest discover -s tests
 """
@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tooling" / "packaging"))
 import package as packager
 
-ROUTER = ROOT / "skills" / "personal-finance-router" / "scripts" / "route.py"
+ROUTER = ROOT / "skills" / "personal-finance-guide" / "scripts" / "route.py"
 
 # One representative query per routable skill: (expected skill, query).
 ROUTE_CASES = (
@@ -78,6 +78,33 @@ class RouterCliTest(unittest.TestCase):
             self.assertIn(body["result"]["confidence"],
                           ("high", "medium"), query)
 
+    def test_record_keeping_routes_to_manager(self):
+        cases = (
+            # Screenshot case: payment-method "credit card" must not win.
+            "P250 for lunch today, paid with BPI Credit Card.",
+            "Log 250 for lunch paid with BPI credit card",
+            # "Save" here means record, not a savings goal.
+            "Save my spending: 250 for lunch",
+            "Track my spending this week",
+            "Add a 5 dollar coffee to my expenses",
+            "Record my grocery receipt for 45 dollars",
+        )
+        for query in cases:
+            proc = self._run(["route"], {"query": query})
+            self.assertEqual(proc.returncode, 0, query)
+            body = json.loads(proc.stdout)
+            self.assertTrue(body["ok"], query)
+            self.assertEqual(body["result"]["skill"],
+                             "personal-finance-manager", query)
+
+    def test_spent_compare_stays_with_expense_analyzer(self):
+        query = "I spent $2,900 in October and $3,400 in November. What changed?"
+        proc = self._run(["route"], {"query": query})
+        self.assertEqual(proc.returncode, 0, query)
+        body = json.loads(proc.stdout)
+        self.assertTrue(body["ok"], query)
+        self.assertEqual(body["result"]["skill"], "expense-analyzer", query)
+
     def test_tie_break_is_deterministic(self):
         payload = {"query": "game plan for my debt"}
         first = self._run(["route"], payload)
@@ -117,7 +144,7 @@ class RouterCliTest(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         body = json.loads(proc.stdout)
         routed = {entry["skill"] for entry in body["result"]["skills"]}
-        expected = set(packager.SKILLS) - {"personal-finance-router"}
+        expected = set(packager.SKILLS) - {"personal-finance-guide"}
         self.assertEqual(routed, expected)
         self.assertEqual(body["result"]["count"], 16)
 

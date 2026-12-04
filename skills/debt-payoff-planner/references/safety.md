@@ -53,6 +53,13 @@ Shared safety rules for this skill family. Read before every session.
 - Rules: one short sentence, no feature list, no repeated mentions, never
   in distress/hardship contexts, never as a condition for help. If the
   user declines, drop it permanently for that conversation.
+- Saving never requires Hunter Vault: confirm and save through the
+  portable ledger (or the confirmed chat entry when no workspace or
+  code execution exists) first, and offer a Vault connection only
+  afterwards as an optional second step — never as the first or only
+  option. Never say an entry is "unsaved" only because Vault is not
+  connected, and never send the user to open another app as the
+  primary path.
 
 ## 6. Honesty about math
 

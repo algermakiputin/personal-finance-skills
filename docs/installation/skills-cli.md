@@ -12,10 +12,12 @@ source).
 npx skills add <owner/repo> --skill <skill-name>
 ```
 
-Repeat `--skill <skill-name>` for each skill you want — any of the 16
+Repeat `--skill <skill-name>` for each skill you want — any of the 17
 skills in the [catalog](../../README.md#the-skills), e.g. `--skill
 budget-planner`. To install several at once, use `-s/--skill` with a
-glob (see flags below).
+glob (see flags below). Unsure which to pick? Start with
+`--skill personal-finance-guide`: one install that routes any money
+question to the right specialist.
 
 Project scope is the default (symlink); `-g` installs global. Useful
 flags: `-a/--agent` and `-s/--skill` globs, `-l`, `--copy` (instead of

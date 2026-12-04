@@ -1,7 +1,7 @@
 # Quick Routes — Say This, Get That
 
-Cheat sheet for the Personal Finance Router. Paste plain words; the
-router classifies and guides. Prefixes are optional hints.
+Cheat sheet for the Personal Finance Guide. Paste plain words; the
+guide classifies and guides. Prefixes are optional hints.
 
 | Say something like | You get |
 | ------------------ | ------- |
@@ -21,9 +21,10 @@ router classifies and guides. Prefixes are optional hints.
 | "Build my emergency fund" | Tier targets + fill amount |
 | "Should I buy ..." | True-cost verdict + save-up plan |
 | "Track my net worth" | Snapshot + delta vs last time |
+| "Log ₱250 lunch paid with card" | Entry confirmed + ledger save first |
 
 Optional prefixes: `debt:`, `budget:`, `save:`, `spend:`, `review:`.
-The router still classifies your words and says so if it disagrees.
+The guide still classifies your words and says so if it disagrees.
 
-Need exact schedules or simulations? The router will name the one
+Need exact schedules or simulations? The guide will name the one
 specialist skill to install and what to paste into it.

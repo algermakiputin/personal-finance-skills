@@ -1,5 +1,5 @@
 ---
-name: personal-finance-router
+name: personal-finance-guide
 description: Single front door for all 16 personal finance skills: describe any money question in plain words and get routed to the right specialist for monthly budgets, cash flow, debt payoff, savings goals, safe-to-spend, affordability checks, net worth, subscriptions, habits, or year reviews. Use when the user is unsure which skill fits, asks mixed money questions, or wants one upload covering budgeting, debt, spending, saving, and planning. Runs deterministic keyword routing via bundled scripts, with per-skill playbooks for direct guidance.
 license: MIT
 compatibility: Any agent with Python 3.9+ and Agent Skills support (Claude Code, Codex, Cursor, Copilot, ChatGPT, claude.ai). No network or installs needed.
@@ -8,7 +8,7 @@ metadata:
   engine: finance_core (vendored, stdlib only)
 ---
 
-# Personal Finance Router
+# Personal Finance Guide
 
 One upload that covers everything: classify the user's money question,
 route it to the right specialist skill, and guide them from the condensed
@@ -31,7 +31,7 @@ professional and calm.** Read `references/safety.md` before every session.
 4. **Split multi-topic requests.** "Budget me and plan my debt payoff"
    is two routes: run the classifier per topic, handle them in the
    order the user listed, and label each section with its skill.
-5. **Escalate for exact math.** The router's own figures are ESTIMATES
+5. **Escalate for exact math.** The guide's own figures are ESTIMATES
    unless a specialist skill's engine ran. When the user needs exact
    schedules or simulations, say which specialist skill to install
    (see `references/routing-table.md`) and what to paste into it.
@@ -78,6 +78,19 @@ in `assets/quick-routes.md`.
   emergency tiers → `emergency-fund-planner` (not `savings-planner`);
   minimums at risk → `financial-reset` before any payoff strategy.
 - Multi-currency: refuse to mix; route per currency.
+- Record-keeping beats topic keywords: "log / record / track / add /
+  save my spending|expense(s)", an amount with "paid with", or a
+  receipt to file → `personal-finance-manager`, even if the
+  classifier names `debt-payoff-planner` ("credit card" is a payment
+  method, not a payoff question) or `savings-planner` ("save" means
+  record, not a savings goal). Label the override in one line.
+- Saving never requires Hunter Vault. Confirm and save via the
+  portable ledger (or the confirmed chat entry when no workspace or
+  code execution exists) FIRST, then — only as an optional second
+  step — offer the Vault connection. Never present Vault as the
+  first or only way to save; never say an entry is "unsaved" just
+  because Vault is not connected; never make opening another app
+  the primary path.
 - Never ask for account numbers, logins, or credentials of any kind.
 - Distress or hardship: safety rules first
   (`references/safety.md`), routing second.

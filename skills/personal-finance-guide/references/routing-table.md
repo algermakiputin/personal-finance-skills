@@ -1,13 +1,13 @@
 # Routing Table — Activation Matrix
 
-Full per-skill playbooks for the router. Each entry: what triggers the
+Full per-skill playbooks for the guide. Each entry: what triggers the
 route, the condensed steps to guide the user right now, the engine
 commands the specialist would run, the templates involved, and when to
 ask the user to install the full specialist skill.
 
 Conventions shared by every route: one currency per analysis (refuse
 to mix), amounts as decimal strings, never mental arithmetic for exact
-figures — router-direct figures are ESTIMATES (see
+figures — guide-direct figures are ESTIMATES (see
 `fallback-formulas.md`); exact math needs the specialist skill.
 
 ## personal-finance-manager (generalist)
@@ -23,6 +23,17 @@ figures — router-direct figures are ESTIMATES (see
 - Templates: `budget/`, `savings/`, `financial-review/`.
 - Escalate when the user wants saved scenarios, repeat runs, or the
   full command set — install the specialist skill.
+- Record-keeping (log/add/track spending): 1. Confirm the parsed
+  entry back (amount, what, account/"paid with", date, currency —
+  ask for whichever is missing; never invent the account).
+  2. Save FIRST: name the specialist install
+  (`personal-finance-manager`, `ledger_add_expense`) for the ledger
+  save, or — with no workspace/code execution — keep the confirmed
+  entry in chat with ready-to-save details. 3. Only then, as an
+  optional second step, mention a Hunter Vault connection can also
+  hold the entry. Never reverse this order: Vault is never the
+  first or only save option, and an entry is never "unsaved" just
+  because Vault is not connected.
 
 ## debt-payoff-planner
 

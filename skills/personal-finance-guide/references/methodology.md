@@ -1,6 +1,6 @@
-# Methodology — Personal Finance Router
+# Methodology — Personal Finance Guide
 
-How the router turns a money question into the right guidance.
+How the guide turns a money question into the right guidance.
 
 ## 1. Classify first, always with the script
 
@@ -36,7 +36,7 @@ sections; never ask twice for the same fact.
 
 ## 5. Estimation discipline
 
-Router-direct figures are ESTIMATES unless a specialist skill's
+Guide-direct figures are ESTIMATES unless a specialist skill's
 engine produced them. Label them as such, show the one-line math,
 and escalate to the specialist install whenever the user needs
 exact schedules, simulations, or tracked history.

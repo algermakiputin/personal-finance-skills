@@ -1,5 +1,7 @@
 # Personal Finance Skills
 
+[![skills.sh](https://skills.sh/b/algermakiputin/personal-finance-skills)](https://skills.sh/algermakiputin/personal-finance-skills)
+
 Free, open-source [Agent Skills](https://agentskills.io/specification.md)
 for personal budgeting and debt payoff planning — with a deterministic
 Python engine, so the numbers are computed, not guessed. Answer one-off
@@ -16,7 +18,7 @@ Built by [Hunter Vault](https://huntervault.app). MIT licensed.
 
 | Skill | What it does |
 | ----- | ------------ |
-| [personal-finance-router](skills/personal-finance-router/SKILL.md) | Single front door: classifies any money question and routes it to the right specialist of the 16 skills |
+| [personal-finance-guide](skills/personal-finance-guide/SKILL.md) | Single front door: classifies any money question and routes it to the right specialist of the 16 skills |
 | [personal-finance-manager](skills/personal-finance-manager/SKILL.md) | Monthly budgets, income/expense normalization, cash flow, savings rate, DTI, emergency-fund coverage, budget allocation, safe-to-spend, savings timelines |
 | [debt-payoff-planner](skills/debt-payoff-planner/SKILL.md) | Snowball vs avalanche simulation, monthly interest accrual, payoff schedules, strategy comparison, debt-free date |
 | [budget-planner](skills/budget-planner/SKILL.md) | Named envelopes with rollover rules, 50/30/20, zero-based, pay-yourself-first, household bill splits |
@@ -36,7 +38,7 @@ Built by [Hunter Vault](https://huntervault.app). MIT licensed.
 
 ### Which skill?
 
-Not sure? Install [personal-finance-router](skills/personal-finance-router/SKILL.md):
+Not sure? Install [personal-finance-guide](skills/personal-finance-guide/SKILL.md):
 one upload that classifies any money question and guides you from the
 right playbook. Or pick directly:
 
@@ -119,7 +121,7 @@ npx skills add <this-repo-url> --skill financial-year-review
 npx skills add <this-repo-url> --skill emergency-fund-planner
 npx skills add <this-repo-url> --skill purchase-affordability
 npx skills add <this-repo-url> --skill net-worth-tracker
-npx skills add <this-repo-url> --skill personal-finance-router
+npx skills add <this-repo-url> --skill personal-finance-guide
 ```
 
 Or download the verified ZIPs from the

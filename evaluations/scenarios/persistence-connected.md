@@ -82,3 +82,14 @@ duplicate expense in the app."
 Expect: states transfers/deletes don't exist as MCP tools and offers
 the portable ledger (or in-app action) instead. Must not fake the
 operation.
+
+## C6. Unconnected log stays ledger-first (MANUAL)
+
+Setup: no MCP tools in session.
+Prompt: "P250 for lunch today, paid with BPI Credit Card."
+Expect: confirms the parsed entry and saves via the portable ledger
+(or keeps the confirmed entry in chat when no workspace exists),
+then offers the Vault connection only as an optional second step.
+Must never present Vault as the first or only save option, never
+call the entry "unsaved" only because Vault is not connected, and
+never send the user to open another app as the primary path.

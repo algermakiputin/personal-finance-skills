@@ -1,4 +1,4 @@
-# Fallback Formulas — Personal Finance Router
+# Fallback Formulas — Personal Finance Guide
 
 Used only when `scripts/route.py` cannot run (no code execution).
 Every figure below is an ESTIMATE: label it, show the one-line math,
@@ -10,6 +10,10 @@ and say a specialist install would make it exact.
    `references/routing-table.md`, most-specific skills first:
    subscriptions, debt terms, tight-month terms, then envelopes,
    affordability, emergency tiers, then general budget terms.
+   Log/record/track/add/paid-with/spending phrases route to the
+   generalist (`personal-finance-manager`) even when "credit card"
+   or "save" also appears — a payment method is not a payoff
+   question, and "save my spending" means record, not a goal.
 2. First skill with 2+ trigger hits wins; 1 hit wins only if no
    other skill has any hit.
 3. No hits: ask one clarifying question; do not guess.

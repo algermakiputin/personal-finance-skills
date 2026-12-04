@@ -7,12 +7,24 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
-- Skill `personal-finance-router` 1.3.0: single front door that
+- Skill `personal-finance-guide` 1.3.0: single front door that
   classifies any money question across the 16 specialists via
   deterministic keyword routing (`scripts/route.py`), with condensed
   per-skill playbooks, a routing-table reference, and a user
   cheat sheet. Upload one skill to cover budgeting, debt, spending,
   saving, and planning.
+
+### Fixed
+
+- Guide routes record-keeping ("log / record / track / add / save
+  my spending", amounts with "paid with", receipts) to
+  `personal-finance-manager` instead of misrouting payment-method
+  mentions to debt payoff or "save" to savings goals.
+- Saving-spending save order: every skill confirms and saves via the
+  portable ledger (or the confirmed chat entry) first and offers the
+  Hunter Vault connection only as an optional second step — never
+  the first or only option, never "unsaved" only because Vault is
+  not connected.
 
 ## [1.2.0] - 2026-12-03
 
